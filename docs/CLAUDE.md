@@ -202,6 +202,8 @@ git diff Gemfile.lock
 - #4946（Akkoma: 投稿へのタグの追加とナウプレの整理・repost）
 - #4952（仕組みの前提になっているハンドラーを、利用者の設定で止められないようにする。2026-11-28 にユーザーと仕分けを合意＝ Issue 本文の A / B / C。C の 4 つは着手のときに決める）
 
+**5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（MeCab 形式の `dic.json` の後継を、シートから本番の切り替えまで追う）。シートはユーザーが作る。毎回の同期（sync スキルの 6-5）で進み具合を見る。
+
 ## リリース済み: 5.49.0（2026-11-28）
 
 本番 4 台へデプロイ済み（12:04〜12:08・shallu → zugoga → gomander → vulcan・`main` の `af03e96d`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.49.0)（PR #4951）。全台 version 5.49.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
