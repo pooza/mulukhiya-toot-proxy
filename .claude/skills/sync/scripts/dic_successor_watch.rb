@@ -3,7 +3,7 @@
 require 'json'
 require 'open3'
 
-BASELINE = {'tags' => 2408, 'pron' => 2889, 'dic' => 2890}.freeze # 2026-11-29
+BASELINE = {'tags' => 2408, 'pron' => 2409, 'dic' => 2890}.freeze # 2026-11-29
 
 BASELINE.each do |name, baseline|
   url = "https://precure.ml/api/dic/v1/#{name}.json"
