@@ -99,10 +99,16 @@ module Mulukhiya
       # 投稿し直す（`repost`・#4946）ときの body。⚠ **添付を引き継ぐ。**`StatusMethods#payload` は
       # 本文・返信先・CW・公開範囲しか持たないので、これが無いと投稿し直した投稿から添付が外れる。
       # Akkoma は投稿を消しても添付が残り、同じ ID を付け直せる（dev29・2026-12-03）。
+      # ⚠ **閲覧注意も引き継ぐ**（PR #4956 の Codex P2）。CW の無い閲覧注意の添付が、注意なしで出直していた。
       def payload
         payload = super
         payload[attachment_field.to_sym] = attachments.map {|v| v[:id].to_s} if attachments.present?
+        payload[:sensitive] = data[:sensitive] ? true : false
         return payload
+      end
+
+      def poll
+        return data[:poll]
       end
 
       def to_md

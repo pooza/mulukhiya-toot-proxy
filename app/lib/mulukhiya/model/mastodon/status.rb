@@ -52,6 +52,8 @@ module Mulukhiya
       def payload
         payload = super
         payload[visibility_field.to_sym] = visibility_name
+        # ⚠ 閲覧注意も引き継ぐ（PR #4956 の Codex P2。Akkoma と同じ抜けが Mastodon にもあった）。
+        payload[:sensitive] = values[:sensitive] ? true : false
         if attachments.present?
           payload[attachment_field.to_sym] = attachments.map {|v| v.id.to_s}.to_a
         end
