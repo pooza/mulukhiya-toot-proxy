@@ -13,4 +13,7 @@ properties:
   timeout:
     minimum: 1
     type: integer
+  # 利用者の設定で止められるか (#4952)。既定は false。
+  toggleable:
+    type: boolean
 type: object

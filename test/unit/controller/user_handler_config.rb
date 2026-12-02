@@ -54,7 +54,7 @@ module Mulukhiya
     end
 
     ENV_LOCALHOST = {'HTTP_HOST' => 'localhost', 'CONTENT_TYPE' => 'application/json'}.freeze
-    NAMES = ['default_tag', 'invalid_command'].freeze
+    NAMES = ['amazon_url', 'default_tag', 'invalid_command'].freeze
 
     def setup
       # ⚠ 設定に無いキーは `ConfigError` になる。無かったものは false で戻す。
@@ -71,7 +71,7 @@ module Mulukhiya
     end
 
     def test_user_toggleable
-      assert_equal('default_tag', Handler.user_toggleable('default_tag', NAMES))
+      assert_equal('amazon_url', Handler.user_toggleable('amazon_url', NAMES))
     end
 
     def test_user_toggleable_requires_name
@@ -86,26 +86,28 @@ module Mulukhiya
     end
 
     def test_user_toggleable_rejects_globally_disabled
-      config['/handler/default_tag/disable'] = true
+      config['/handler/amazon_url/disable'] = true
 
-      assert_raise(Ginseng::NotFoundError) {Handler.user_toggleable('default_tag', NAMES)}
+      assert_raise(Ginseng::NotFoundError) {Handler.user_toggleable('amazon_url', NAMES)}
     end
 
     def test_user_toggleable_rejects_non_toggleable
       assert_raise(Ginseng::ValidateError) {Handler.user_toggleable('invalid_command', NAMES)}
+      # サーバーが付けると決めたタグは止めさせない (#4952)。
+      assert_raise(Ginseng::ValidateError) {Handler.user_toggleable('default_tag', NAMES)}
     end
 
     def test_disable
       header('Authorization', 'Bearer writable')
-      post('/handler/config', {handler: 'default_tag', disable: true}.to_json, ENV_LOCALHOST)
+      post('/handler/config', {handler: 'amazon_url', disable: true}.to_json, ENV_LOCALHOST)
 
       assert_equal(200, last_response.status)
-      assert_equal({'name' => 'default_tag', 'disabled' => true}, JSON.parse(last_response.body))
+      assert_equal({'name' => 'amazon_url', 'disabled' => true}, JSON.parse(last_response.body))
     end
 
     def test_enable_with_string
       header('Authorization', 'Bearer writable')
-      post('/handler/config', {handler: 'default_tag', disable: 'false'}.to_json, ENV_LOCALHOST)
+      post('/handler/config', {handler: 'amazon_url', disable: 'false'}.to_json, ENV_LOCALHOST)
 
       assert_equal(200, last_response.status)
       assert_false(JSON.parse(last_response.body)['disabled'])
@@ -113,7 +115,7 @@ module Mulukhiya
 
     def test_invalid_disable
       header('Authorization', 'Bearer writable')
-      post('/handler/config', {handler: 'default_tag', disable: 'yes'}.to_json, ENV_LOCALHOST)
+      post('/handler/config', {handler: 'amazon_url', disable: 'yes'}.to_json, ENV_LOCALHOST)
 
       assert_equal(422, last_response.status)
     end
@@ -125,8 +127,17 @@ module Mulukhiya
       assert_equal(422, last_response.status)
     end
 
-    def test_unauthorized
+    # #4952 で止められなくしたもの。
+    def test_default_tag_not_toggleable
+      header('Authorization', 'Bearer writable')
       post('/handler/config', {handler: 'default_tag', disable: true}.to_json, ENV_LOCALHOST)
+
+      assert_equal(422, last_response.status)
+      assert_includes(last_response.body, "Handler 'default_tag' is not toggleable")
+    end
+
+    def test_unauthorized
+      post('/handler/config', {handler: 'amazon_url', disable: true}.to_json, ENV_LOCALHOST)
 
       assert_equal(403, last_response.status)
     end

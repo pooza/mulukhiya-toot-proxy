@@ -427,7 +427,7 @@ URL 正規化、短縮 URL 展開、NowPlaying URL 展開（iTunes/Spotify/YouTu
 - `POST /mulukhiya/api/handler/config` で 1 つのハンドラーを切り替え（#4196）。`toggleable: false` のものは 422 で拒む
 - この 2 本が使えるかは `/about` の `features.user_handler_config` で見分ける（#4936）
 - `POST /mulukhiya/api/config/update` でユーザー設定を変更
-- `toggleable: true` に設定されたハンドラーはユーザーが ON/OFF 可能
+- `toggleable: true` に設定されたハンドラーはユーザーが ON/OFF 可能。⚠ **既定は `false`**（#4952）。止められるのはナウプレ・URL・画像の取得、短縮 URL の展開・URL の正規化、実行結果の通知・リプライのリアクション・PieFed、添付の種類のタグ（`media_tag`）だけで、デフォルトハッシュタグ・タグ付け・アップロードの変換・サーバーの bot などは止められない。正本は `config/application.yaml` の `handler` と `test/unit/lib/handler_toggleable_policy.rb`
 - `toggleable: false` のハンドラーには、利用者の設定（`/handler/{name}/disable`）は効かない。`/config/update` で書けても無視される（#4196）
 - 設定パス: `/handler/{handler_name}/disable` を `true` / `false` で切り替え
 

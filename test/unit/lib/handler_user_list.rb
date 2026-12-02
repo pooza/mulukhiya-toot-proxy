@@ -10,13 +10,13 @@ module Mulukhiya
       end
     end
 
-    NAMES = ['default_tag', 'invalid_command', 'image_resize'].freeze
+    NAMES = ['default_tag', 'invalid_command', 'amazon_url'].freeze
 
     def setup
       # ⚠ 設定に無いキーは `ConfigError` になる。無かったものは false で戻す（`disable?` の読みは同じ）。
       @originals = NAMES.to_h {|name| [name, (config["/handler/#{name}/disable"] rescue false)]}
       NAMES.each {|name| config["/handler/#{name}/disable"] = false}
-      @handlers = [DefaultTagHandler, InvalidCommandHandler, ImageResizeHandler].map(&:allocate)
+      @handlers = [DefaultTagHandler, InvalidCommandHandler, AmazonURLHandler].map(&:allocate)
       # ⚠ サブクラスの `disable?` はサーバーの状態（辞書・タグの設定など）を見るので、既定は「動く」に固定する。
       @handlers.each {|handler| handler.define_singleton_method(:disable?) {false}}
     end
@@ -35,9 +35,9 @@ module Mulukhiya
 
     # `disabled` は利用者の設定を映す。
     def test_disabled_follows_user_config
-      list = Handler.user_list(FakeAccount.new(['image_resize']), @handlers)
+      list = Handler.user_list(FakeAccount.new(['amazon_url']), @handlers)
 
-      assert(list.find {|v| v[:name] == 'image_resize'}[:disabled])
+      assert(list.find {|v| v[:name] == 'amazon_url'}[:disabled])
       assert_false(list.find {|v| v[:name] == 'default_tag'}[:disabled])
     end
 
@@ -58,7 +58,7 @@ module Mulukhiya
 
     # サーバー全体で無効なものは見せない。
     def test_excludes_globally_disabled
-      config['/handler/image_resize/disable'] = true
+      config['/handler/amazon_url/disable'] = true
       names = Handler.user_list(FakeAccount.new([]), @handlers).map {|v| v[:name]}
 
       assert_equal(['default_tag', 'invalid_command'], names)
@@ -75,7 +75,7 @@ module Mulukhiya
     # 利用者が自分で止めたものは、`disable?` が true でも戻せるように見せる。
     def test_includes_disabled_by_user
       @handlers.last.define_singleton_method(:disable?) {true}
-      entry = Handler.user_list(FakeAccount.new(['image_resize']), @handlers).find {|v| v[:name] == 'image_resize'}
+      entry = Handler.user_list(FakeAccount.new(['amazon_url']), @handlers).find {|v| v[:name] == 'amazon_url'}
 
       assert(entry[:disabled])
     end
@@ -85,7 +85,7 @@ module Mulukhiya
       @handlers.last.define_singleton_method(:disable?) {raise 'broken'}
       names = Handler.user_list(FakeAccount.new([]), @handlers).map {|v| v[:name]}
 
-      assert_includes(names, 'image_resize')
+      assert_includes(names, 'amazon_url')
     end
 
     # 通知（alert）のハンドラは利用者の投稿で動かないので見せない。
