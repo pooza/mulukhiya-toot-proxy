@@ -56,9 +56,21 @@ module Mulukhiya
         return account&.id == target&.id
       end
 
-      # ⚠ `content` は描画済みの HTML。Akkoma は素の本文を `pleroma.content` に持つ。
+      # ⚠ `content` は描画済みの HTML。素の本文は `/source` から読む（#4946）。
+      # ⚠⚠ **`pleroma.content['text/plain']` は改行を落とす**（`本文\n\n#タグ` が `本文#タグ` になる）。
+      # 本文と末尾のタグの切り分け（`parser.body` / `footer_tags`）が壊れ、タグを足し直すと前のタグが
+      # 本文に吸い込まれていた（dev29・2026-12-03）。Akkoma の `/source` は見える投稿なら誰のものでも読める。
+      # 読めなければ従来の `text/plain` に戻る。
       def text
-        return data.dig(:pleroma, :content, :'text/plain') || data[:content]
+        @text ||= source_text || data.dig(:pleroma, :content, :'text/plain') || data[:content]
+        return @text
+      end
+
+      def source_text
+        return service.fetch_status_source(id)['text']
+      rescue => e
+        e.log(id:)
+        return nil
       end
 
       def uri
