@@ -84,6 +84,15 @@ module Mulukhiya
         return data[:media_attachments] || []
       end
 
+      # 投稿し直す（`repost`・#4946）ときの body。⚠ **添付を引き継ぐ。**`StatusMethods#payload` は
+      # 本文・返信先・CW・公開範囲しか持たないので、これが無いと投稿し直した投稿から添付が外れる。
+      # Akkoma は投稿を消しても添付が残り、同じ ID を付け直せる（dev29・2026-12-03）。
+      def payload
+        payload = super
+        payload[attachment_field.to_sym] = attachments.map {|v| v[:id].to_s} if attachments.present?
+        return payload
+      end
+
       def to_md
         return uri.to_md
       rescue => e
