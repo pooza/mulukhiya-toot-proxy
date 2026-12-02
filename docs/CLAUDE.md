@@ -197,7 +197,7 @@ git diff Gemfile.lock
 
 [マイルストーン 5.50.0](https://github.com/pooza/mulukhiya-toot-proxy/milestone/654)。`config/application.yaml` は 5.50.0 へバンプ済み（2026-11-28）。
 
-- #4850（Mastodon 5.0 の harness 検証。RC（rc.2）まで済み＝ stable での実走と `verified` の昇格が残り。stable は週明けの見込み）
+- #4850（Mastodon 5.0 の harness 検証。**2026-12-03 に v5.0.0 stable で実走して緑・`verified` を v5.0.0 へ昇格＝完了**）
 - #4945（Akkoma: 投稿済みの添付の ALT 編集・media_update）
 - #4946（Akkoma: 投稿へのタグの追加とナウプレの整理・repost）
 - #4952（仕組みの前提になっているハンドラーを、利用者の設定で止められないようにする。2026-11-28 にユーザーと仕分けを合意＝ Issue 本文の A / B / C。C の 4 つは着手のときに決める）
@@ -417,6 +417,21 @@ git diff Gemfile.lock
   - 緑: ginseng-core 7 は、プロセスの身元を確かめられないと stop が止まり、古い版が動き続ける。リリース手順で health の version を確かめているので見逃さない
 
 ## セッション同期の記録
+
+### 2026-12-03 セッション同期の記録
+
+**本番には触っていない**（辞書台帳の生成で本番 4 台へ SSH した読み取りのみ）。chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`3d9a6b8e`）。open PR なし。Dependabot アラート **0 件**
+- **Codex**: 直近 5 マージ（#4947〜#4951）に行コメントなし
+- **Issue**: open 13（11-29 から #4953 が増えた分だけ）
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1 だけ（③見送りのまま）
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントの新しい投稿なし
+- **タグ辞書の後継**（§6-5）: `tags` 2408・`pron` 2409・`dic` 2890 でいずれも基準どおり 🟢。残りは `dic.json` の停止（#4953）
+- **chubo2**: 未取り込みのコミットなし。open 13 件（#319 録画 2 台目・#321 Mastodon 5.0 後のメモリ見直しが増えた）
+- **辞書台帳**（pooza/chubo2 `e14fab3`）: 🔴 は既知の行だけ。🟡 は delmulin の `pron.json` の「未使用」（11-28 と同じ）
+- **Sentry**: unresolved **21 件**・**コメント 0 は 0 件**（2026-12-03 時点）。-1X が +7（count 454）＝ gomander の 11-29 12:44〜15:48 JST のカスタムフィードの取得先 504（6 件・ニチアサの窓の外）と、きゅあすきーの週 1 回の null byte（12-01）。コメントを書いた
+- **harness の upstream**: **Mastodon v5.0.0 の stable が 12-02 に出た**（同時に v4.7.7）。v5.0.0 で harness を作り直して実走し **2022 tests / 0 failures / 0 errors / 189 omissions**（develop `3d9a6b8e`・`controller=mastodon`）。台帳の `verified` を v5.0.0 に上げ、#4850 を閉じた。v4.7.7 は本番が 5.0 へ移るので検証しない。Misskey は 2026.12.0-alpha のみ、Akkoma は v3.20.1 のまま
 
 ### 2026-11-29 セッション同期の記録
 
