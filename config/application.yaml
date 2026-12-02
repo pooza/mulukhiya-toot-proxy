@@ -557,7 +557,10 @@ pleroma:
     video_codecs:
       - h264
   capabilities:
-    # Akkoma は編集の media_attributes を読まない。作れるので #4945 で扱う。
+    # ALT 編集 (#4945・5.50.0)。Akkoma は編集の media_attributes を読まないので、`PleromaController` が
+    # 先に PUT /api/v1/media/:id で説明を書き換えてから投稿を編集する。
+    # ⚠ Mastodon と同じく**サーバーごとの opt-in**（既定は false）。nginx が X-Mulukhiya-Purpose 付きの
+    # PUT /api/vN/statuses/:id をモロヘイヤへ回していないと、Akkoma が直接受けて ALT は変わらない。
     media_update: false
     reaction: true
     # 消して投稿し直す（または Akkoma の編集で済ませる）。作れるので #4946 で扱う。
