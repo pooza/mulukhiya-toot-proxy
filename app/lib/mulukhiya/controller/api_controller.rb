@@ -544,13 +544,13 @@ module Mulukhiya
       raise Ginseng::AuthError, 'Unauthorized' unless sns.account
       raise Ginseng::NotFoundError, 'Not Found' unless status = find_status(params[:id])
       raise Ginseng::AuthError, 'Unauthorized' unless status.updatable_by?(sns.account)
-      raise Ginseng::NotFoundError, 'Not Found' unless body = status.parser.body
+      raise Ginseng::NotFoundError, 'Not Found' unless status.parser.body
       errors = StatusContract.new.exec(params)
       if errors.present?
         @renderer.status = 422
         @renderer.message = {errors:}
       else
-        @renderer.message = sns.repost(status, NowplayingHandler.trim(body))
+        @renderer.message = StatusNowplayingTrimService.new(sns).call(status)
       end
       return @renderer.to_s
     rescue => e
