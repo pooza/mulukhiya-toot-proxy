@@ -7,10 +7,12 @@ module Mulukhiya
   class PleromaAltEditBodyTest < TestCase
     class SnsDouble
       attr_reader :updated
+      attr_accessor :account
 
       def initialize(status)
         @status = status
         @updated = []
+        @account = Struct.new(:api_id).new('owner')
       end
 
       def fetch_status_source(_id, _params = {})
@@ -29,6 +31,7 @@ module Mulukhiya
     def setup
       @sns = SnsDouble.new({
         'sensitive' => false,
+        'account' => {'id' => 'owner'},
         'media_attachments' => [{'id' => '111'}, {'id' => '222'}],
       })
       @controller = PleromaController.new!
@@ -72,6 +75,34 @@ module Mulukhiya
     def test_foreign_media_is_refused
       assert_raise(Ginseng::ValidateError) do
         @controller.create_media_update_body({id: '1', media_attributes: [{id: '999', description: 'A'}]})
+      end
+      assert_empty(@sns.updated)
+    end
+
+    # 2 件目に添付でない id が混ざっても、1 件目を書き換えない（5.50.0 のリリース前レビュー）。
+    def test_all_ids_are_checked_before_update
+      assert_raise(Ginseng::ValidateError) do
+        @controller.create_media_update_body({
+          id: '1',
+          media_attributes: [{id: '111', description: 'A'}, {id: '999', description: 'B'}],
+        })
+      end
+      assert_empty(@sns.updated)
+    end
+
+    # 形の違う要求は 422（500 にしない・5.50.0 のリリース前レビュー）。
+    def test_malformed_attributes
+      assert_raise(Ginseng::ValidateError) do
+        @controller.create_media_update_body({id: '1', media_attributes: ['111']})
+      end
+      assert_empty(@sns.updated)
+    end
+
+    # 他人の投稿の添付は書き換えない（上流の確かめだけに頼らない・5.50.0 のリリース前レビュー）。
+    def test_foreign_status_is_refused
+      @sns.account = Struct.new(:api_id).new('someone')
+      assert_raise(Ginseng::AuthError) do
+        @controller.create_media_update_body({id: '1', media_attributes: [{id: '111', description: 'A'}]})
       end
       assert_empty(@sns.updated)
     end

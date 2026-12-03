@@ -225,7 +225,7 @@ Bad response 404` のように内部メソッド名と上流ステータスが�
 ⚠ **クライアントは「404 でないから使える」と判断しないこと。**導線の出し分けは
 `features.media_update` を見て決める。
 
-主要なフラグ（Mastodon / Misskey 共通で `true`。⚠ Pleroma 系は `repost` などが `false`。[pleroma.md](pleroma.md) の「進み具合」）:
+主要なフラグ（Mastodon / Misskey 共通で `true`。⚠ Pleroma 系は 5.50.0 から `repost` も `true`。対象外のもの（注目のタグ・お知らせの push）は `false`。[pleroma.md](pleroma.md) の「進み具合」）:
 
 | 設定パス | 依存するエンドポイント |
 |----------|----------------------|
@@ -240,7 +240,7 @@ Bad response 404` のように内部メソッド名と上流ステータスが�
 | `features.word_suggest`（`/word_suggest/urls` 設定時に有効） | `/word/suggest` |
 | `features.nowplaying_resolver`（常時 `true`） | `/nowplaying/resolve` |
 | `features.compose_templates`（常時 `true`。#4457 未デプロイのバージョンではキー自体が欠落し capsicum は false 判定して導線を出さない） | `/compose/templates`（GET/POST/PUT/DELETE） |
-| `features.media_update`（Mastodon ＋ `/mastodon/capabilities/media_update` の opt-in ＋ ginseng-fediverse 1.8.30 以降。既定は `false`。⚠ **モロヘイヤの版番号では代用できない**。⚠⚠ **ゲートには使われていない**——上の注記を参照） | `PUT /api/:version/statuses/:id`（`X-Mulukhiya-Purpose: media_update`） |
+| `features.media_update`（Mastodon ＋ `/mastodon/capabilities/media_update` の opt-in、または 5.50.0 からの Pleroma 系（Akkoma）＋ `/pleroma/capabilities/media_update` の opt-in ＋ ginseng-fediverse 1.8.30 以降。既定は `false`。⚠ **モロヘイヤの版番号では代用できない**。⚠⚠ **ゲートには使われていない**——上の注記を参照） | `PUT /api/:version/statuses/:id`（`X-Mulukhiya-Purpose: media_update`） |
 | `features.nowplaying_url_resolver`（`NowplayingUrlResolver.enabled?`・#4415）。ナウプレ enrich の**逆方向**（共有 URL → メタ解決） | `POST /nowplaying/resolve-url` — capsicum の Share 経路 enrich の可否判定に使う |
 | `features.spotify_enabled`（`/service/spotify/oauth/user_oauth_enabled` + 資格情報設定時に有効） | `/spotify/oauth_uri`, `/spotify/auth`, `/spotify/currently_playing` |
 | `features.spotify_linked`（当該ユーザーが Spotify 連携済みか） | `/spotify/currently_playing` |
@@ -1063,7 +1063,7 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
     "name": "default_tag",
     "label": "デフォルトタグ",
     "description": "投稿にデフォルトのハッシュタグを付与します",
-    "toggleable": true,
+    "toggleable": false,
     "disabled": false
   }
 ]
@@ -1307,6 +1307,7 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
 |---|---|---|
 | Mastodon | `POST /api/v1/statuses` と同じ status オブジェクト（トップレベルがそのまま status） | `id` |
 | Misskey | `POST /api/notes/create` と同じ `{"createdNote": {...}}` | `createdNote.id` |
+| Pleroma 系（Akkoma・5.50.0〜） | Mastodon と同じ | `id` |
 
   **本文・添付・可視性を含む完全なオブジェクトが返る**ので、クライアントは再取得なしにタイムラインへ反映できる。
   元の投稿は削除済みで、返るのは**新しく作られた投稿**（ID は元と異なる）。
@@ -1324,6 +1325,7 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
 - **削除と再投稿の順序が SNS で逆**なので、失敗時に残るものが違う。
   - **Mastodon**: 削除 → 投稿。投稿側で失敗すると**元の投稿は消えたまま**になる
   - **Misskey**: 投稿 → 削除。削除側で失敗すると**新旧が両方残る**
+  - **Pleroma 系**: Mastodon と同じ（削除 → 投稿）。添付・閲覧注意・書式（`content_type`）を引き継ぐ
 
 - **エラー**:
 
@@ -1334,7 +1336,14 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
 | 存在しない ID | **404** | `{"error":"Not Found"}` |
 | `/{controller}/capabilities/repost` が false | **404** | 同上 |
 | `tags` 未指定・不正 | **422** | `{"errors":{"tags":["空欄です。"]}}` |
+| **アンケート付きの投稿**（5.50.0〜・全系統） | **422** | `{"error":"Status with poll cannot be reposted"}` |
 | 上流 SNS のエラー | **上流のステータス**（422・400 等） | `{"error":"Bad response NNN"}` |
+| Pleroma 系で素の本文（`/source`）が読めない（5.50.0〜） | **502** | `{"error":"internal fetch failed"}` |
+
+  ⚠ **アンケート付きの投稿は消す前に断る（5.50.0）。**投稿し直す body はアンケートを持たないので、
+  以前は**アンケートが票ごと消えていた**（Mastodon・Misskey も同じ）。
+  ⚠ Pleroma 系は改行の落ちない本文を `/source` から読む。読めないときは消す前に断る（改行の落ちた
+  本文で投稿し直さない）。
 
   ⚠ **所有者違いは 404 ではなく 403。**ルートは先に status を引いてから
   `status.updatable_by?(sns.account)` を見るので、**存在する他人の投稿は「無い」ではなく
@@ -1388,14 +1397,18 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
 
 #### DELETE /mulukhiya/api/status/nowplaying
 
-NowPlaying 情報を除去して再投稿する。
+NowPlaying 情報を除去して再投稿する。末尾のタグは付け直す（5.50.0・#4957）。
 
 - **認証**: 必須
+- **前提条件**: `/{controller}/capabilities/repost` が `true`（無効時は 404）
 - **パラメータ**:
 
 | 名前 | 型 | 必須 | 説明 |
 |------|-----|------|------|
 | `id` | string | 必須 | 投稿 ID |
+
+- **レスポンス**: `POST /status/tags` と同じ（SNS 本体の投稿 API のレスポンス）。
+- **エラー**: `POST /status/tags` と同じ。アンケート付きの投稿は 422、Pleroma 系で `/source` が読めなければ 502。
 
 #### POST /mulukhiya/api/nowplaying/resolve
 

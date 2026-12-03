@@ -43,9 +43,10 @@ module Mulukhiya
       return text.match?(/#nowplaying/i)
     end
 
-    # 消して投稿し直してよいか（タグの追加・ナウプレの整理）。Akkoma は素の本文が読めたときだけ（#4946）。
-    def repostable?
-      return true
+    # 消して投稿し直せないときの例外（タグの追加・ナウプレの整理）。投稿し直せるなら nil。
+    # Akkoma は素の本文が読めたときだけ投稿し直す（#4946・`Pleroma::Status#repost_error`）。
+    def repost_error
+      return nil
     end
 
     def taggable?

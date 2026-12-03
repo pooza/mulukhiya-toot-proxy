@@ -7,20 +7,25 @@ module Mulukhiya
   # ⚠ 項目名はその環境のコントローラで決まる（CI の Misskey 系では `text`・`fileIds`）。決め打ちしない。
   class PleromaStatusPayloadTest < TestCase
     class ServiceDouble
-      def initialize(source)
+      attr_reader :calls
+
+      def initialize(source, content_type)
         @source = source
+        @content_type = content_type
+        @calls = 0
       end
 
       def fetch_status_source(_id, _params = {})
+        @calls += 1
         raise Ginseng::GatewayError, 'Bad response 404' unless @source
-        return {'text' => @source}
+        return {'text' => @source, 'content_type' => @content_type}
       end
     end
 
-    def create_status(data, source: "本文\n\n#タグ")
+    def create_status(data, source: "本文\n\n#タグ", content_type: 'text/plain')
       status = Pleroma::Status.new('BD3M693XRMkGVXw4ps')
       status.instance_variable_set(:@data, data)
-      status.service = ServiceDouble.new(source)
+      status.service = ServiceDouble.new(source, content_type)
       return status
     end
 
@@ -74,8 +79,8 @@ module Mulukhiya
 
     # 素の本文が読めないときは投稿し直さない（PR #4956 の Codex P2）。
     def test_repostable
-      assert_true(create_status(base_data).repostable?)
-      assert_false(create_status(base_data, source: nil).repostable?)
+      assert_nil(create_status(base_data).repost_error)
+      assert_kind_of(InternalGatewayError, create_status(base_data, source: nil).repost_error)
     end
 
     # アンケートの有無（消して投稿し直す口で断るのに使う・PR #4956 の Codex P1）。
@@ -84,15 +89,29 @@ module Mulukhiya
       assert_not_nil(create_status(base_data.merge(poll: {id: '1', options: []})).poll)
     end
 
-    # ⚠ `text/plain` は改行を落とすので、`/source` の本文を使う（本文と末尾のタグの切り分けのため）。
-    # ⚠ `parser` は DB を引くので、切り分けそのものは dev29 で確かめた（#4946）。
-    def test_text_comes_from_source
-      assert_equal("本文\n\n#タグ", create_status(base_data).text)
+    # ⚠ `text/plain` は改行を落とすので、投稿し直す本文は `/source` を使う（本文と末尾のタグの切り分けのため）。
+    def test_payload_text_comes_from_source
+      status = create_status(base_data)
+
+      assert_equal("本文\n\n#タグ", status.payload[status.status_field.to_sym])
     end
 
-    # `/source` が読めなければ従来の `text/plain` に戻る。
-    def test_text_falls_back_to_plain
-      assert_equal('本文#タグ', create_status(base_data, source: nil).text)
+    # 表示用の `text` は `/source` を引かない（5.50.0 のリリース前レビュー）。
+    def test_text_does_not_fetch_source
+      status = create_status(base_data)
+
+      assert_equal('本文#タグ', status.text)
+      assert_equal(0, status.service.calls)
+    end
+
+    # 書式を引き継ぐ（5.50.0 のリリース前レビュー）。
+    def test_content_type
+      assert_equal('text/markdown', create_status(base_data, content_type: 'text/markdown').payload[:content_type])
+    end
+
+    # 本文が空（添付だけ）でも投稿し直せる。
+    def test_empty_source_is_repostable
+      assert_nil(create_status(base_data, source: '').repost_error)
     end
   end
 end

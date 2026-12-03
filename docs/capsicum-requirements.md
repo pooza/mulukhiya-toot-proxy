@@ -156,9 +156,9 @@ GET /mulukhiya/api/handler/list
     "disabled": false
   },
   {
-    "name": "itunes_music_nowplaying",
-    "label": "iTunes NowPlaying",
-    "description": "Apple Music / iTunes の楽曲リンクから NowPlaying 情報を生成します",
+    "name": "itunes_url_nowplaying",
+    "label": "iTunes URL NowPlaying",
+    "description": "iTunes URLをNowPlaying形式に変換します",
     "toggleable": true,
     "disabled": true
   },
