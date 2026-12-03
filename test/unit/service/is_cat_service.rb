@@ -4,6 +4,7 @@ module Mulukhiya
   # ⚠ ストレージと actor の取得を差し替えるだけなので、Redis も外への通信も要らない。
   class IsCatServiceTest < TestCase
     ACCT = 'a@example.com'.freeze
+    FakeAccount = Data.define(:values)
 
     class FakeStorage
       attr_reader :sets, :failures
@@ -201,6 +202,37 @@ module Mulukhiya
       assert_equal([ACCT], storage.failures)
     end
 
+    # ⚠⚠ 自サーバの acct は HTTP で取りに行かない（#4962）。Mastodon 5.0 は署名のない取得に 401 を返す。
+    def test_local_acct_is_not_fetched
+      storage = FakeStorage.new
+      service, calls = create_service(storage, actor: {'isCat' => true})
+      stub_local_account(service, nil)
+      acct = local_acct
+
+      refute(service.lookup(acct))
+      assert_empty(calls)
+      assert_equal({acct => {is_cat: false}}, storage.sets)
+      assert_empty(storage.failures)
+    end
+
+    # Misskey のローカルの利用者は DB の `isCat` を読む。
+    def test_local_acct_reads_is_cat_from_db
+      storage = FakeStorage.new
+      service, calls = create_service(storage, actor: nil)
+      stub_local_account(service, FakeAccount.new({isCat: true}))
+
+      assert_true(service.lookup(local_acct))
+      assert_empty(calls)
+    end
+
+    # 列の無い系統（Mastodon）のアカウントは「猫ではない」。
+    def test_local_acct_without_is_cat_column
+      service, = create_service(FakeStorage.new, actor: nil)
+      stub_local_account(service, FakeAccount.new({username: 'a'}))
+
+      refute(service.lookup(local_acct))
+    end
+
     # ⚠ 装飾なので早く諦める。既定の HTTP（30 秒 × 3 回）のままにしない。
     def test_http_gives_up_early
       http = IsCatService.new(storage: FakeStorage.new).instance_variable_get(:@http)
@@ -211,6 +243,14 @@ module Mulukhiya
     end
 
     private
+
+    def local_acct
+      return "local_user@#{Environment.domain_name}"
+    end
+
+    def stub_local_account(service, account)
+      service.define_singleton_method(:local_account) {|_acct| account}
+    end
 
     def now
       return Process.clock_gettime(Process::CLOCK_MONOTONIC)

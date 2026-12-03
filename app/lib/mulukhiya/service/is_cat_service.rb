@@ -18,6 +18,10 @@ module Mulukhiya
   # 締切を過ぎた acct は取りに行かずに nil を返し、**覚えない**（試していない）。
   # ⚠ 要求全体の締切で時間を削られた回の失敗も覚えない。生きている相手を 10 分「猫ではない」
   # にしてしまうため。自分の持ち時間をほぼ使えた回（削られ方が `SHORTENED_MARGIN` 秒未満）だけ覚える。
+  #
+  # ⚠⚠ **自サーバの acct は HTTP で取りに行かず、DB から読む（#4962）。**Mastodon 5.0 は既定で
+  # アクターの取得に署名を求める（`AUTHORIZED_FETCH` 未設定＝ `actors`）ので、署名しない取得は
+  # 自サーバでも 401 になる（shallu で 12-03 から全件）。Mastodon のアカウントは `isCat` を持たない。
   class IsCatService
     include Package
 
@@ -56,13 +60,15 @@ module Mulukhiya
       if cached = @storage.get(acct_str)
         return cached['is_cat']
       end
+      acct = Acct.new(acct_str)
+      return lookup_local(acct_str, acct) if acct.local?
       own = monotonic + timeout
       deadline ||= own
       unless deadline > monotonic
         @skipped&.increment
         return nil
       end
-      actor = fetch_actor(Ginseng::Fediverse::Acct.new(acct_str), [deadline, own].min)
+      actor = fetch_actor(acct, [deadline, own].min)
       if actor.nil?
         @storage.remember_failure(acct_str) unless deadline < own - SHORTENED_MARGIN
         return nil
@@ -98,6 +104,22 @@ module Mulukhiya
     end
 
     private
+
+    def lookup_local(acct_str, acct)
+      is_cat = local_cat?(acct)
+      @storage.set(acct_str, {is_cat:})
+      return is_cat
+    end
+
+    # Misskey は `user."isCat"`。列の無い系統（Mastodon）と、DB に居ない acct は「猫ではない」。
+    def local_cat?(acct)
+      return false unless account = local_account(acct)
+      return account.values[:isCat] == true
+    end
+
+    def local_account(acct)
+      return Environment.account_class.get(acct:)
+    end
 
     def timeout
       return config['/account/is_cat/timeout']
