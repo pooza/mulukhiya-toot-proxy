@@ -434,6 +434,15 @@ git diff Gemfile.lock
 - **Sentry**: unresolved **21 件**・**コメント 0 は 0 件**（2026-12-03 時点）。-1X が +7（count 454）＝ gomander の 11-29 12:44〜15:48 JST のカスタムフィードの取得先 504（6 件・ニチアサの窓の外）と、きゅあすきーの週 1 回の null byte（12-01）。コメントを書いた
 - **harness の upstream**: **Mastodon v5.0.0 の stable が 12-02 に出た**（同時に v4.7.7）。v5.0.0 で harness を作り直して実走し **2022 tests / 0 failures / 0 errors / 189 omissions**（develop `3d9a6b8e`・`controller=mastodon`）。台帳の `verified` を v5.0.0 に上げ、#4850 を閉じた。v4.7.7 は本番が 5.0 へ移るので検証しない。Misskey は 2026.12.0-alpha のみ、Akkoma は v3.20.1 のまま
 
+### 2026-12-03 セッション同期の記録（2 回目）
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`30d6639e`）。open PR 5 件（5.50.0 の #4954・#4955・#4956・#4958 と Dependabot の #4959 webmock 4.0.0）、CI はすべて緑。Dependabot アラート **0 件**
+- **Codex**: PR #4956 に 3 件目の P2（`/source` が読めないと改行の落ちた本文で投稿し直す）→ `a0df62fd` で、素の本文が読めない投稿は 502 で断るようにした。返信・👍 済み（P2 なので再レビューは頼まない）
+- **Sentry**: unresolved **21 件**・**コメント 0 は 0 件**（2026-12-03 時点）。-2W の 12-02 21:06Z（zugoga・Mastodon 5.0.0 の本番適用の再起動の窓）にコメントを書いた
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1 だけ（③見送りのまま）。Annict・タグ辞書の後継は 1 回目と同じ
+- **chubo2**: 2 コミット（ゾーンの整理・seas の tarball）でモロヘイヤに関わらない。#321 は本番が 5.0.0 になったので着手できる（chubo2 の作業）
+- **pooza/mastodon**: 12-03 に本番 3 台・ステージング 3 台を 5.0.0 にし、URL の切り出し（pooza/mastodon#1024・PR #1025）も同日に入った。#4851 の画面の通し確認を dev25 で始めた。ナビの「API」（`/mulukhiya/app/api`）は 3 系統とも 404 の死んだリンク（#4144 で cure-api へ移した画面）
+
 ### 2026-11-29 セッション同期の記録
 
 **本番には触っていない**（辞書台帳の生成で本番 4 台へ SSH した読み取りのみ。日曜 05:20 台＝ニチアサの窓の前）。chubo2 の Issue 棚卸し（11-26）はスキップ。
