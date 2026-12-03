@@ -1212,7 +1212,9 @@ module Mulukhiya
     # 消して投稿し直す口（タグの追加・ナウプレの整理）で、アンケート付きの投稿を断る（PR #4956 の Codex P1）。
     # ⚠ 投稿し直す body はアンケートを持たないので、**消した時点でアンケートが票ごと消える**。
     # ALT 編集の `reject_poll!`（`MastodonController`）と同じ考え方で、消す前に断る。
+    # ⚠ 素の本文が読めない投稿も断る（Akkoma の `/source` の失敗・PR #4956 の Codex P2）。
     def reject_poll_repost!(status)
+      raise Ginseng::GatewayError, 'Status source is unavailable' unless status.repostable?
       return unless status.poll
       raise Ginseng::ValidateError, 'Status with poll cannot be reposted'
     end

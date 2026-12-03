@@ -67,10 +67,15 @@ module Mulukhiya
       end
 
       def source_text
-        return service.fetch_status_source(id)['text']
-      rescue => e
-        e.log(id:)
-        return nil
+        @source_text = fetch_source_text unless defined?(@source_text)
+        return @source_text
+      end
+
+      # 消して投稿し直してよいか。⚠ **`/source` が読めないときは断る**（PR #4956 の Codex P2）。
+      # 読めないときの `text/plain` は改行を落としているので、それで投稿し直すと改行が戻らず、
+      # 末尾のタグも本文に吸い込まれる。表示だけなら `text/plain` で足りるので `text` の戻り先は残す。
+      def repostable?
+        return source_text.present?
       end
 
       def uri
@@ -133,6 +138,15 @@ module Mulukhiya
       def self.deleted_error?(error)
         return false unless error.is_a?(Ginseng::GatewayError)
         return DELETED_SOURCE_STATUSES.member?(error.source_status)
+      end
+
+      private
+
+      def fetch_source_text
+        return service.fetch_status_source(id)['text']
+      rescue => e
+        e.log(id:)
+        return nil
       end
     end
   end

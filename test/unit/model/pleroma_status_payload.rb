@@ -72,6 +72,12 @@ module Mulukhiya
       assert_false(status.payload.key?(status.attachment_field.to_sym))
     end
 
+    # 素の本文が読めないときは投稿し直さない（PR #4956 の Codex P2）。
+    def test_repostable
+      assert_true(create_status(base_data).repostable?)
+      assert_false(create_status(base_data, source: nil).repostable?)
+    end
+
     # アンケートの有無（消して投稿し直す口で断るのに使う・PR #4956 の Codex P1）。
     def test_poll
       assert_nil(create_status(base_data).poll)
