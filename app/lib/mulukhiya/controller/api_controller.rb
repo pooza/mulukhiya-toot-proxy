@@ -489,6 +489,7 @@ module Mulukhiya
       raise Ginseng::AuthError, 'Unauthorized' unless sns.account
       raise Ginseng::NotFoundError, 'Not Found' unless status = find_status(params[:id])
       raise Ginseng::AuthError, 'Unauthorized' unless status.updatable_by?(sns.account)
+      reject_poll_repost!(status)
       errors = StatusTagsContract.new.exec(params)
       if errors.present?
         @renderer.status = 422
@@ -496,6 +497,14 @@ module Mulukhiya
       else
         @renderer.message = StatusTagAddService.new(sns).call(status, params[:tags])
       end
+      return @renderer.to_s
+    rescue WrappedGatewayError => e
+      # ⚠ モロヘイヤ自身の内部読み（Akkoma の `/source`）の失敗は、上流の状態を透過せず 502 にして
+      # Sentry に出す（5.50.0 のリリース前レビュー）。下の `GatewayError` の枝は `e.log` 止まりなので、
+      # `/source` が壊れてもタグの追加では誰も気づけなかった（ナウプレの整理では鳴っていた）。
+      report_error(e)
+      @renderer.status = 502
+      @renderer.message = {error: e.client_message}
       return @renderer.to_s
     rescue Ginseng::GatewayError => e
       # 上流の 4xx を 502 に潰さない。潰すと capsicum が「本文が長すぎる」と
@@ -544,19 +553,21 @@ module Mulukhiya
       raise Ginseng::AuthError, 'Unauthorized' unless sns.account
       raise Ginseng::NotFoundError, 'Not Found' unless status = find_status(params[:id])
       raise Ginseng::AuthError, 'Unauthorized' unless status.updatable_by?(sns.account)
-      raise Ginseng::NotFoundError, 'Not Found' unless body = status.parser.body
+      raise Ginseng::NotFoundError, 'Not Found' unless status.parser.body
+      reject_poll_repost!(status)
       errors = StatusContract.new.exec(params)
       if errors.present?
         @renderer.status = 422
         @renderer.message = {errors:}
       else
-        @renderer.message = sns.repost(status, NowplayingHandler.trim(body))
+        @renderer.message = StatusNowplayingTrimService.new(sns).call(status)
       end
       return @renderer.to_s
     rescue => e
       report_error(e)
       @renderer.status = e.status
-      @renderer.message = {error: e.message}
+      # ⚠ 内部読みの失敗は詳細（上流の URL・応答）をクライアントへ返さない（`WrappedGatewayError#client_message`）。
+      @renderer.message = {error: e.respond_to?(:client_message) ? e.client_message : e.message}
       return @renderer.to_s
     end
 
@@ -1207,6 +1218,17 @@ module Mulukhiya
     # ⚠ API で読む系統の `Status.[]` は nil を返さないので、ここで一度取ってみる。
     # 上流が「無い・見えない」と答えたら nil（404）にする。取りに行くのを後回しにすると、
     # 上流の 404 が 502 とアラートに化けていた（5.43.0 のリリース前レビュー）。
+    # 消して投稿し直す口（タグの追加・ナウプレの整理）で、アンケート付きの投稿を断る（PR #4956 の Codex P1）。
+    # ⚠ 投稿し直す body はアンケートを持たないので、**消した時点でアンケートが票ごと消える**。
+    # ALT 編集の `reject_poll!`（`MastodonController`）と同じ考え方で、消す前に断る。
+    # ⚠ 素の本文が読めない投稿も断る（Akkoma の `/source` の失敗・PR #4956 の Codex P2）。
+    def reject_poll_repost!(status)
+      error = status.repost_error
+      raise error if error
+      return unless status.poll
+      raise Ginseng::ValidateError, 'Status with poll cannot be reposted'
+    end
+
     def find_status(id)
       return nil unless status = status_class[id]
       return status unless status.respond_to?(:service=)

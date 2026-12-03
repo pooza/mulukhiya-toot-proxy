@@ -152,13 +152,13 @@ GET /mulukhiya/api/handler/list
     "name": "default_tag",
     "label": "デフォルトタグ",
     "description": "投稿にデフォルトのハッシュタグを付与します",
-    "toggleable": true,
+    "toggleable": false,
     "disabled": false
   },
   {
-    "name": "itunes_music_nowplaying",
-    "label": "iTunes NowPlaying",
-    "description": "Apple Music / iTunes の楽曲リンクから NowPlaying 情報を生成します",
+    "name": "itunes_url_nowplaying",
+    "label": "iTunes URL NowPlaying",
+    "description": "iTunes URLをNowPlaying形式に変換します",
     "toggleable": true,
     "disabled": true
   },

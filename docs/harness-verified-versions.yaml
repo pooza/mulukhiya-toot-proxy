@@ -19,8 +19,8 @@
 # 運用方針の詳細は MEMORY の feedback_upstream-release-harness-verification 参照。
 
 mastodon:
-  verified: v4.7.6
-  verified_at: '2026-11-19'
+  verified: v5.0.0
+  verified_at: '2026-12-03'
 
 misskey:
   verified: 2026.11.1
@@ -32,7 +32,16 @@ pleroma:
   verified_at: '2026-10-31'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-11-26'
+last_checked: '2026-12-03'
+
+# 2026-12-03 Mastodon v5.0.0（stable・2026-12-02T14:16Z）の実走（#4850 の stable の段）:
+#   - 同時に v4.7.7 / v4.6.13 / v4.5.23 / v4.4.30 も出たが、本番は 5.0 へ移るので 4.7.7 は検証しない。
+#   - harness は update-version.sh で `.env` / `.env.example` / `compose.yml` を v5.0.0 に揃え、reset.sh で作り直した。
+#     `/api/v1/instance` で version=5.0.0 を確認。
+#   - develop `3d9a6b8e` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` 0 本。
+#   - **2022 tests / 4255 assertions / 0 failures / 0 errors / 189 omissions**（rc.2 から tests +1・omission 同数）。
+#     `DB 接続に失敗したためスキップ: … user "u"` の 1 行は既知（TestHarnessTest の偽 DSN）。
+#   - Misskey は 2026.12.0-alpha のみ・Akkoma は v3.20.1 のままで、どちらも verified と同じ。
 
 # 2026-11-28 Mastodon v5.0.0-rc.2 の実走（#4850 の RC の段）:
 #   - v5.0.0-rc.2（2026-11-26T09:36Z）が最新の RC。harness の `.env` だけを rc.2 にして reset.sh で作り直し、
