@@ -3,7 +3,10 @@ module Mulukhiya
   # ⚠ 投稿し直す body はアンケートを持たないので、消した時点でアンケートが票ごと消える。
   class RepostPollGuardTest < TestCase
     FakeStatus = Struct.new(:poll, :source_ok) do
-      def repostable? = source_ok
+      def repost_error
+        return nil if source_ok
+        return InternalGatewayError.new('internal fetch failed (fetch_status_source): empty source')
+      end
     end
 
     def setup
@@ -18,10 +21,11 @@ module Mulukhiya
     end
 
     def test_rejects_status_without_source
-      error = assert_raise(Ginseng::GatewayError) do
+      error = assert_raise(InternalGatewayError) do
         @controller.send(:reject_poll_repost!, FakeStatus.new(nil, false))
       end
       assert_equal(502, error.status)
+      assert_equal('internal fetch failed', error.client_message)
     end
 
     def test_accepts_status_without_poll

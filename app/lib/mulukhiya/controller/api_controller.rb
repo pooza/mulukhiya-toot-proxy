@@ -498,6 +498,14 @@ module Mulukhiya
         @renderer.message = StatusTagAddService.new(sns).call(status, params[:tags])
       end
       return @renderer.to_s
+    rescue WrappedGatewayError => e
+      # ⚠ モロヘイヤ自身の内部読み（Akkoma の `/source`）の失敗は、上流の状態を透過せず 502 にして
+      # Sentry に出す（5.50.0 のリリース前レビュー）。下の `GatewayError` の枝は `e.log` 止まりなので、
+      # `/source` が壊れてもタグの追加では誰も気づけなかった（ナウプレの整理では鳴っていた）。
+      report_error(e)
+      @renderer.status = 502
+      @renderer.message = {error: e.client_message}
+      return @renderer.to_s
     rescue Ginseng::GatewayError => e
       # 上流の 4xx を 502 に潰さない。潰すと capsicum が「本文が長すぎる」と
       # 「SNS が落ちている」を区別できない (#4491 の docs 記述に実装を揃える)。
@@ -558,7 +566,8 @@ module Mulukhiya
     rescue => e
       report_error(e)
       @renderer.status = e.status
-      @renderer.message = {error: e.message}
+      # ⚠ 内部読みの失敗は詳細（上流の URL・応答）をクライアントへ返さない（`WrappedGatewayError#client_message`）。
+      @renderer.message = {error: e.respond_to?(:client_message) ? e.client_message : e.message}
       return @renderer.to_s
     end
 
@@ -1214,7 +1223,8 @@ module Mulukhiya
     # ALT 編集の `reject_poll!`（`MastodonController`）と同じ考え方で、消す前に断る。
     # ⚠ 素の本文が読めない投稿も断る（Akkoma の `/source` の失敗・PR #4956 の Codex P2）。
     def reject_poll_repost!(status)
-      raise Ginseng::GatewayError, 'Status source is unavailable' unless status.repostable?
+      error = status.repost_error
+      raise error if error
       return unless status.poll
       raise Ginseng::ValidateError, 'Status with poll cannot be reposted'
     end
