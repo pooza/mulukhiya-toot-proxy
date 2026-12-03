@@ -58,8 +58,11 @@ module Mulukhiya
       return false
     end
 
+    # ナウプレの行（URL・曲名・アーティスト・アルバム）を除く。
+    # ⚠ 行末の改行を落としてからつなぐ (#4957)。`each_line` は改行を残すので、そのまま
+    # `join("\n")` すると残した行の間に空行が増えていた。
     def self.trim(body)
-      lines = body.each_line
+      lines = body.each_line(chomp: true)
         .grep_v(Regexp.new("^#{config['/nowplaying/album/prefix']} "))
         .grep_v(Regexp.new("^#{config['/nowplaying/artist/prefix']} "))
         .grep_v(Regexp.new("^#{config['/nowplaying/track/prefix']} "))
