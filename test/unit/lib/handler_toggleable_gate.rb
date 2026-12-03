@@ -54,5 +54,21 @@ module Mulukhiya
 
       assert_predicate(create_handler(FixedProbeHandler, []), :disable?)
     end
+
+    # 実在のハンドラで: #4952 で止められなくした `default_tag` は、利用者の設定に止めると
+    # 書いてあっても動く（本番で既に書かれている設定を無視する）。⚠ `DefaultTagHandler#disable?` は
+    # タグの設定を読むのに `new`（DB）を使うので、`Handler#disable?` の判定だけを呼ぶ。
+    def test_default_tag_ignores_user_config
+      handler = create_handler(DefaultTagHandler, ['default_tag'])
+
+      assert_false(Handler.instance_method(:disable?).bind_call(handler))
+    end
+
+    # 止められるものは、実在のハンドラでも利用者の設定に従う。
+    def test_amazon_url_follows_user_config
+      handler = create_handler(AmazonURLHandler, ['amazon_url'])
+
+      assert_true(Handler.instance_method(:disable?).bind_call(handler))
+    end
   end
 end

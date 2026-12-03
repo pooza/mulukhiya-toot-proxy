@@ -152,7 +152,7 @@ GET /mulukhiya/api/handler/list
     "name": "default_tag",
     "label": "デフォルトタグ",
     "description": "投稿にデフォルトのハッシュタグを付与します",
-    "toggleable": true,
+    "toggleable": false,
     "disabled": false
   },
   {
