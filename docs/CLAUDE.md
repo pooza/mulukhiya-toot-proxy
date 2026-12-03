@@ -197,6 +197,16 @@ git diff Gemfile.lock
 
 **5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
 
+## リリース済み: 5.50.1（2026-12-04・ホットフィックス）
+
+本番 4 台へデプロイ済み（08:43〜08:46・shallu → zugoga → gomander → vulcan・`main` の `b32ffa9e`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.1)（PR #4963・develop へ戻す PR #4964）。全台 version 5.50.1・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
+
+- #4962: 猫耳の判定（`POST /account/is_cat`）が自サーバの利用者のアクターを署名なしで取りに行き、Mastodon 5.0 にした shallu で 12-03 から全件 401 になっていた（11-25〜12-02 はすべて 200・件数は 1 日 30〜70 件のまま）。chubo2 のセッションがログの 401 の増加として見つけた
+- ⚠ Mastodon 5.0 は `AUTHORIZED_FETCH` も `Setting.authorized_fetch` も無いと `actors` になり、アクターの取得に署名が要る。zugoga・gomander も 5.0 に上げれば同じになる。他のサーバーの 5.0 が返す 401 は「猫ではない」で正しいので手を入れない
+- 自サーバの acct は DB から読む（Misskey は `user."isCat"`、列の無い系統は false）。ステージング dev25・dev27 の実 DB で読めることを確かめた（デプロイはせず、新しいファイルを読み込ませて確認）
+- 次のマイルストーン（5.51.0）が大きめなので、ユーザーの判断でホットフィックスにした
+- vulcan は上げる前に `schedules` に個人の `decoration_initialize_<名前>` が無いことを確かめた
+
 ## リリース済み: 5.50.0（2026-12-03）
 
 本番 4 台へデプロイ済み（17:59〜18:08・shallu → zugoga → gomander → vulcan・`main` の `ddbfaa06`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.0)（PR #4961）。全台 version 5.50.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
