@@ -95,6 +95,8 @@ firefish:
   display_name: Firefish
   sns_type: misskey
 handler:
+  amazon_url:
+    toggleable: true
   announcement_mention:
     pattern: お[知し]らせ
   audio_format_convert:
@@ -105,7 +107,11 @@ handler:
   default:
     experimental: false
     timeout: 5
-    toggleable: true
+    # 利用者の設定（/handler/config・/config/update）で止められるか (#4952)。⚠ **既定は false**。
+    # 止められてよいものにだけ `toggleable: true` と書く。仕組みの前提になっているもの
+    # （デフォルトハッシュタグ・アップロードの変換・サーバーの bot など）を、新しく足したときに
+    # 黙って止められるようにしないため。
+    toggleable: false
   default_tag:
     tags: []
   group_tag:
@@ -136,14 +142,16 @@ handler:
     url: null
   image_resize:
     pixel: 1920
-  invalid_command:
-    toggleable: false
   itunes_image:
     disable: true
     pixel: 480
     timeout: 10
+    toggleable: true
+  itunes_url:
+    toggleable: true
   itunes_url_nowplaying:
     timeout: 10
+    toggleable: true
   line_alert:
     id: null
     token: null
@@ -156,8 +164,14 @@ handler:
       audio: audio
       image: image
       video: video
+    toggleable: true
   peer_tube_url_nowplaying:
     timeout: 10
+    toggleable: true
+  piefed_bookmark:
+    toggleable: true
+  piefed_clipping_command:
+    toggleable: true
   remote_tag:
     services:
       - pattern: (プリキュア|ぷりきゅあ|キュアスタ|きゅあすきー|precure)
@@ -168,13 +182,13 @@ handler:
         tags:
           - delmulin
         url: https://mstdn.delmulin.com
-    toggleable: false
   removal_rule_tag:
     disable: true
     rules: []
   reply_reaction:
     bridge_domains:
       - bsky.brid.gy
+    toggleable: true
   shortened_url:
     domains:
       - t.co
@@ -183,32 +197,38 @@ handler:
       - amzn.to
       - amzn.asia
       - spoti.fi
+    toggleable: true
   result_notification:
     spoiler_text: 実行結果
+    toggleable: true
   slack_alert:
     hooks: []
   spotify_image:
     disable: true
     timeout: 10
+    toggleable: true
   spotify_url_nowplaying:
     timeout: 10
+    toggleable: true
   tagging:
     normalize:
       rules: []
-    toggleable: false
-  user_config_command:
-    toggleable: false
+  url_normalize:
+    toggleable: true
   user_tag:
     extra_minutes: 2
   video_format_convert:
     timeout: 90
   webhook_image:
     timeout: 10
+    toggleable: true
   you_tube_image:
     disable: true
     timeout: 10
+    toggleable: true
   you_tube_url_nowplaying:
     timeout: 10
+    toggleable: true
   pipeline:
     base:
       alert:
@@ -557,11 +577,15 @@ pleroma:
     video_codecs:
       - h264
   capabilities:
-    # Akkoma は編集の media_attributes を読まない。作れるので #4945 で扱う。
+    # ALT 編集 (#4945・5.50.0)。Akkoma は編集の media_attributes を読まないので、`PleromaController` が
+    # 先に PUT /api/v1/media/:id で説明を書き換えてから投稿を編集する。
+    # ⚠ Mastodon と同じく**サーバーごとの opt-in**（既定は false）。nginx が X-Mulukhiya-Purpose 付きの
+    # PUT /api/vN/statuses/:id をモロヘイヤへ回していないと、Akkoma が直接受けて ALT は変わらない。
     media_update: false
     reaction: true
-    # 消して投稿し直す（または Akkoma の編集で済ませる）。作れるので #4946 で扱う。
-    repost: false
+    # 投稿へのタグの追加・ナウプレの整理 (#4946・5.50.0)。Mastodon と同じく消して投稿し直す
+    # （2026-12-03 ユーザー判断。Akkoma の編集は使わない）。添付は `Pleroma::Status#payload` が引き継ぐ。
+    repost: true
     streaming: true
   data:
     account_timeline: true

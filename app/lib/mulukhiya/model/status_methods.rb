@@ -43,6 +43,11 @@ module Mulukhiya
       return text.match?(/#nowplaying/i)
     end
 
+    # 消して投稿し直してよいか（タグの追加・ナウプレの整理）。Akkoma は素の本文が読めたときだけ（#4946）。
+    def repostable?
+      return true
+    end
+
     def taggable?
       return false unless public?
       return true

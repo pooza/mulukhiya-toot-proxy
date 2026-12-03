@@ -56,9 +56,26 @@ module Mulukhiya
         return account&.id == target&.id
       end
 
-      # ⚠ `content` は描画済みの HTML。Akkoma は素の本文を `pleroma.content` に持つ。
+      # ⚠ `content` は描画済みの HTML。素の本文は `/source` から読む（#4946）。
+      # ⚠⚠ **`pleroma.content['text/plain']` は改行を落とす**（`本文\n\n#タグ` が `本文#タグ` になる）。
+      # 本文と末尾のタグの切り分け（`parser.body` / `footer_tags`）が壊れ、タグを足し直すと前のタグが
+      # 本文に吸い込まれていた（dev29・2026-12-03）。Akkoma の `/source` は見える投稿なら誰のものでも読める。
+      # 読めなければ従来の `text/plain` に戻る。
       def text
-        return data.dig(:pleroma, :content, :'text/plain') || data[:content]
+        @text ||= source_text || data.dig(:pleroma, :content, :'text/plain') || data[:content]
+        return @text
+      end
+
+      def source_text
+        @source_text = fetch_source_text unless defined?(@source_text)
+        return @source_text
+      end
+
+      # 消して投稿し直してよいか。⚠ **`/source` が読めないときは断る**（PR #4956 の Codex P2）。
+      # 読めないときの `text/plain` は改行を落としているので、それで投稿し直すと改行が戻らず、
+      # 末尾のタグも本文に吸い込まれる。表示だけなら `text/plain` で足りるので `text` の戻り先は残す。
+      def repostable?
+        return source_text.present?
       end
 
       def uri
@@ -84,6 +101,21 @@ module Mulukhiya
         return data[:media_attachments] || []
       end
 
+      # 投稿し直す（`repost`・#4946）ときの body。⚠ **添付を引き継ぐ。**`StatusMethods#payload` は
+      # 本文・返信先・CW・公開範囲しか持たないので、これが無いと投稿し直した投稿から添付が外れる。
+      # Akkoma は投稿を消しても添付が残り、同じ ID を付け直せる（dev29・2026-12-03）。
+      # ⚠ **閲覧注意も引き継ぐ**（PR #4956 の Codex P2）。CW の無い閲覧注意の添付が、注意なしで出直していた。
+      def payload
+        payload = super
+        payload[attachment_field.to_sym] = attachments.map {|v| v[:id].to_s} if attachments.present?
+        payload[:sensitive] = data[:sensitive] ? true : false
+        return payload
+      end
+
+      def poll
+        return data[:poll]
+      end
+
       def to_md
         return uri.to_md
       rescue => e
@@ -106,6 +138,15 @@ module Mulukhiya
       def self.deleted_error?(error)
         return false unless error.is_a?(Ginseng::GatewayError)
         return DELETED_SOURCE_STATUSES.member?(error.source_status)
+      end
+
+      private
+
+      def fetch_source_text
+        return service.fetch_status_source(id)['text']
+      rescue => e
+        e.log(id:)
+        return nil
       end
     end
   end
