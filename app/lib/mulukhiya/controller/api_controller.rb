@@ -489,6 +489,7 @@ module Mulukhiya
       raise Ginseng::AuthError, 'Unauthorized' unless sns.account
       raise Ginseng::NotFoundError, 'Not Found' unless status = find_status(params[:id])
       raise Ginseng::AuthError, 'Unauthorized' unless status.updatable_by?(sns.account)
+      reject_poll_repost!(status)
       errors = StatusTagsContract.new.exec(params)
       if errors.present?
         @renderer.status = 422
@@ -545,6 +546,7 @@ module Mulukhiya
       raise Ginseng::NotFoundError, 'Not Found' unless status = find_status(params[:id])
       raise Ginseng::AuthError, 'Unauthorized' unless status.updatable_by?(sns.account)
       raise Ginseng::NotFoundError, 'Not Found' unless body = status.parser.body
+      reject_poll_repost!(status)
       errors = StatusContract.new.exec(params)
       if errors.present?
         @renderer.status = 422
@@ -1207,6 +1209,16 @@ module Mulukhiya
     # ⚠ API で読む系統の `Status.[]` は nil を返さないので、ここで一度取ってみる。
     # 上流が「無い・見えない」と答えたら nil（404）にする。取りに行くのを後回しにすると、
     # 上流の 404 が 502 とアラートに化けていた（5.43.0 のリリース前レビュー）。
+    # 消して投稿し直す口（タグの追加・ナウプレの整理）で、アンケート付きの投稿を断る（PR #4956 の Codex P1）。
+    # ⚠ 投稿し直す body はアンケートを持たないので、**消した時点でアンケートが票ごと消える**。
+    # ALT 編集の `reject_poll!`（`MastodonController`）と同じ考え方で、消す前に断る。
+    # ⚠ 素の本文が読めない投稿も断る（Akkoma の `/source` の失敗・PR #4956 の Codex P2）。
+    def reject_poll_repost!(status)
+      raise Ginseng::GatewayError, 'Status source is unavailable' unless status.repostable?
+      return unless status.poll
+      raise Ginseng::ValidateError, 'Status with poll cannot be reposted'
+    end
+
     def find_status(id)
       return nil unless status = status_class[id]
       return status unless status.respond_to?(:service=)

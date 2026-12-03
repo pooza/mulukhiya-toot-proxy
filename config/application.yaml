@@ -583,8 +583,9 @@ pleroma:
     # PUT /api/vN/statuses/:id をモロヘイヤへ回していないと、Akkoma が直接受けて ALT は変わらない。
     media_update: false
     reaction: true
-    # 消して投稿し直す（または Akkoma の編集で済ませる）。作れるので #4946 で扱う。
-    repost: false
+    # 投稿へのタグの追加・ナウプレの整理 (#4946・5.50.0)。Mastodon と同じく消して投稿し直す
+    # （2026-12-03 ユーザー判断。Akkoma の編集は使わない）。添付は `Pleroma::Status#payload` が引き継ぐ。
+    repost: true
     streaming: true
   data:
     account_timeline: true

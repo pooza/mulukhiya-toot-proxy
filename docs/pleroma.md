@@ -53,7 +53,7 @@ v4 の実装は `git show 46c4f4e2^:<path>` で取り出せる（SQL は `app/qu
 | 投稿テンプレート | ✅ | `features.compose_templates`（常に true） | #4938。保存先は利用者の設定で SNS に依らない。dev29（5.48.0）で作成・一覧・更新・削除を確かめた（2026-11-28） |
 | Annict | ✅ 5.49.0 | `features/annict` | #4939。Akkoma 向けに足すものは無かった（アカウントの ID・利用者の設定・webhook だけに頼る）。⚠ サーバーに Annict の OAuth アプリ（`/service/annict/oauth/client`）が要る |
 | ALT 編集（投稿済みの添付） | ✅ 5.50.0（サーバーごとの opt-in） | `capabilities/media_update` | #4945。Akkoma は編集の `media_attributes` を読まないので、`PleromaController` が先に `PUT /api/v1/media/:id` で説明を書き換えてから投稿を編集する（本文を変えない編集でも反映される・dev29・2026-12-03）。その投稿の添付でない id は 422。⚠ nginx が `X-Mulukhiya-Purpose` 付きの `PUT /api/vN/statuses/:id` をモロヘイヤへ回すことが前提（Mastodon の #4474 と同じ）。回していれば `capabilities/media_update` を true にする |
-| 投稿へのタグの追加・ナウプレの整理 | ⬜ 次の段階 | `capabilities/repost` | #4946。消して投稿し直すか、Akkoma の編集で済ませるかを決める |
+| 投稿へのタグの追加・ナウプレの整理 | ✅ 5.50.0 | `capabilities/repost` | #4946。Mastodon と同じく消して投稿し直す（2026-12-03 ユーザー判断。編集は使わない）。`Pleroma::Status#payload` が添付（`media_ids`）を引き継ぐ。Akkoma は投稿を消しても添付が残り、同じ ID を付け直せる（dev29・2026-12-03） |
 | 注目のタグ | — | `data/futured_tag` | **対象外。**Akkoma の `/api/v1/featured_tags` は `Not implemented`（404）を返す（dev29・2026-11-28）。`Pleroma::Account#featured_tags` は空を返す |
 | お知らせの push | — | `features/announcement_push` | **対象外（capsicum-relay 次第）。**モロヘイヤ側に作るものは無い（`/announcement/list` は 5.47.0 から返る）。relay が Akkoma のお知らせを扱えるようになったら、サーバーごとに true にする |
 | decoration（アバターデコレーション） | — | — | **対象外。**Misskey だけの機能で、Akkoma には無い（リアクションとは別物・2026-11-23） |
