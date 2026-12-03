@@ -202,6 +202,24 @@ git diff Gemfile.lock
 - #4946（Akkoma: 投稿へのタグの追加とナウプレの整理・repost）
 - #4952（仕組みの前提になっているハンドラーを、利用者の設定で止められないようにする。2026-11-28 にユーザーと仕分けを合意＝ Issue 本文の A / B / C。C の 4 つは着手のときに決める）
 
+- #4957（ナウプレの整理で末尾のタグが消える・空行が増える）
+
+### リリース前レビュー（5 観点）の結果（2026-12-03）
+
+`v5.49.0..develop` を対象に回した。**赤 0**。黄・緑の 14 件はユーザー判断ですべて直した（PR #4960）。
+Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる・形の違う要求は 422・他人の投稿は 403）、`/source` が読めないときは 502、投稿し直すときに書式を引き継ぐ、docs の 6 件。
+
+- ⚠ **リリースノートに書く（R1）**: #4952 で切り替えられなくなったハンドラーは、利用者が止めていても黙って動き出す。本番で止めていた利用者は 0 人
+
+### リリース準備の結果（2026-12-03）
+
+- **セキュリティ**: Dependabot の open は 0 件、bundler-audit も問題なし。`bundle update` を develop へ直接入れた（`a9e3bfe9`・puma 8.1.4・sidekiq 8.1.8・sequel 5.111.0・sanitize 7.0.3・jwt 3.3.2 ほか）。`BUNDLED WITH` は 4.0.20 のまま
+- **harness 3 系統**（develop `a9e3bfe9`・各系とも別シェルで相手以外の変数 0 本）:
+  - Mastodon v5.0.0: `controller=mastodon url=http://localhost:3000` 2057 tests / **0 failures / 0 errors** / 189 omissions
+  - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2057 tests / **0 failures / 0 errors** / 173 omissions
+  - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2057 tests / **0 failures / 0 errors** / 180 omissions
+- **ステージング 5 台**（dev24〜27・dev29、`a9e3bfe9`）: `config: OK`・外から health 200・version 5.50.0。about の `repost` は Akkoma でも true。dev29 の `media_update` は false のまま（nginx の pooza/chubo2#324 待ち）。画面のファイル（`views/`・`public/`）は 5.49.0 から変わっていない
+
 **5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
 
 ## リリース済み: 5.49.0（2026-11-28）
