@@ -5,10 +5,10 @@ html lang='ja' data-theme='light'
     == slim.render 'fragment/assets'
   body
     == slim.render 'fragment/header'
-    == slim.render 'fragment/breadcrumbs', {entries: [{label: 'モロヘイヤHOME', href: '/mulukhiya'}, {label: 'フィード'}]}
+    == slim.render 'fragment/breadcrumbs', {entries: [{label: 'モロヘイヤHOME', href: '/mulukhiya'}, {label: 'RSSフィード'}]}
     main#app v-cloak='' class=env.type
       == slim.render 'fragment/message'
-      h2 フィード
+      h2 RSSフィード
       - if controller.feed?
         h3 一般
         ul.links
