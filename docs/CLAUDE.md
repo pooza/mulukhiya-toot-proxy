@@ -197,7 +197,7 @@ git diff Gemfile.lock
 
 **5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
 
-- #4851（Mastodon 5.0 でモロヘイヤとの連携面を確認する）: 2026-12-05 に閉じた「Mastodon 5.0 対応」マイルストーンから移した。確認は済んでいて、残りは Wiki の DM の案内（コマンドトゥート・MentionVisibilityHandler・webhook の「ダイレクト」と、5.0 で DM が「メッセージ」の画面へ移ること）。#4893 は同日に on-hold にした（公開範囲の ja の訳待ち）
+- #4851（Mastodon 5.0 でモロヘイヤとの連携面を確認する）: 2026-12-05 に閉じた「Mastodon 5.0 対応」マイルストーンから移した。同日に Wiki の DM の案内と古い公開範囲の名前を直して閉じた（wiki `a2cd2f7`・コマンドトゥート・MentionVisibilityHandler・webhook・ハッシュタグの概要・メディアカタログ）。ナビの「API」の 404 は pooza/mastodon#1028（フォーク側）。#4893 は同日に on-hold にした（公開範囲の ja の訳待ち）
 
 - PR #4965（2026-12-05 マージ・#4893 の一部・#4893 は open のまま）: Mastodon 5.0 の用語に合わせた文言。PieFed の手順の「ブックマーク」を SNS ごとの呼び名に（`status.bookmark_label`・Mastodon は「保存」）、ハンドラーの説明から古い公開範囲の名前（未収載・ダイレクト）を外した、フィードの画面を「RSSフィード」に。`config/application.yaml` の版は 5.51.0 へ上げた
 
