@@ -1,5 +1,5 @@
 label: アナウンス投稿
-description: アナウンスを未収載ステータスとして投稿します
+description: お知らせを、公開タイムラインに出さない公開範囲で投稿します
 properties:
   disable:
     type: boolean

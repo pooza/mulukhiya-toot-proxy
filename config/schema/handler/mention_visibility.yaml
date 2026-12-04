@@ -1,5 +1,5 @@
 label: メンション公開範囲
-description: エージェントへのメンションをダイレクトに設定します
+description: エージェントへのメンションを、宛先の人だけに見える公開範囲にします
 properties:
   disable:
     type: boolean
