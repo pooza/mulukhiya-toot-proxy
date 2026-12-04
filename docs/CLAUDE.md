@@ -197,6 +197,8 @@ git diff Gemfile.lock
 
 **5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
 
+- PR #4965（2026-12-05 マージ・#4893 の一部・#4893 は open のまま）: Mastodon 5.0 の用語に合わせた文言。PieFed の手順の「ブックマーク」を SNS ごとの呼び名に（`status.bookmark_label`・Mastodon は「保存」）、ハンドラーの説明から古い公開範囲の名前（未収載・ダイレクト）を外した、フィードの画面を「RSSフィード」に。`config/application.yaml` の版は 5.51.0 へ上げた
+
 ## リリース済み: 5.50.1（2026-12-04・ホットフィックス）
 
 本番 4 台へデプロイ済み（08:43〜08:46・shallu → zugoga → gomander → vulcan・`main` の `b32ffa9e`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.1)（PR #4963・develop へ戻す PR #4964）。全台 version 5.50.1・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
