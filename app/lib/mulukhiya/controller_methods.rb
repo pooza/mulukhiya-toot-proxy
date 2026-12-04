@@ -211,6 +211,10 @@ module Mulukhiya
         return config["/#{name}/status/reblog_label"]
       end
 
+      def bookmark_label
+        return config["/#{name}/status/bookmark_label"]
+      end
+
       def status_delete_limit
         return config["/#{name}/status/delete/limit"] rescue nil
       end

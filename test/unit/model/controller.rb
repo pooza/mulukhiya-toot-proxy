@@ -104,6 +104,10 @@ module Mulukhiya
       assert_kind_of(String, controller_class.status_label)
     end
 
+    def test_bookmark_label
+      assert_kind_of(String, controller_class.bookmark_label)
+    end
+
     def test_max_length
       return unless test_token
 
