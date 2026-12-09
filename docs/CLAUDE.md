@@ -201,6 +201,9 @@ git diff Gemfile.lock
 
 - PR #4965（2026-12-05 マージ・#4893 の一部・#4893 は open のまま）: Mastodon 5.0 の用語に合わせた文言。PieFed の手順の「ブックマーク」を SNS ごとの呼び名に（`status.bookmark_label`・Mastodon は「保存」）、ハンドラーの説明から古い公開範囲の名前（未収載・ダイレクト）を外した、フィードの画面を「RSSフィード」に。`config/application.yaml` の版は 5.51.0 へ上げた
 
+- 5.50.2（#4968）を develop へ戻した（PR #4970・2026-12-09）
+- #4971（2026-12-09・develop `1ec85cc5`）: 「削除してタグつけ」で画像が外れるのを待つ間の 404 を、エラー行として出さない（ginseng-core の `quiet_statuses: [404]`）。dev26 で、404 は通常の記録 1 行だけになり `Bad response 404` の行が消えたことを確かめた
+
 ## リリース済み: 5.50.2（2026-12-09・ホットフィックス）
 
 本番 4 台へデプロイ済み（23:10 頃・shallu → zugoga → gomander → vulcan・`main` の `c6c74838`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.2)（PR #4969・develop へ戻す PR #4970）。全台 version 5.50.2・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
