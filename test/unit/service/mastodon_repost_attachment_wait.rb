@@ -39,9 +39,12 @@ module Mulukhiya
     # 投稿の代わり。`status_class` もこれに差し替えて、DB を引かずに済ませる。
     FakeStatus = Struct.new(:id, :payload)
 
+    # ⚠ `attachment_field` は動いているコントローラの設定から引くので、Misskey 系の CI では `fileIds` になる。
+    # このサービスが動くのは Mastodon・Pleroma 系（どちらも `media_ids`）だけなので、ここで固定する。
     def setup
       @service = MastodonService.new('https://mastodon.test', 'test_token_abc123')
       @service.define_singleton_method(:status_class) {FakeStatus}
+      @service.define_singleton_method(:attachment_field) {'media_ids'}
     end
 
     def repost(http, payload)
