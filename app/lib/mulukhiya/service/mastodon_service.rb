@@ -65,9 +65,12 @@ module Mulukhiya
       end
     end
 
+    # ⚠ 外れるまでの 404 は想定どおりの答えなので、`quiet_statuses` でエラー行を止める（#4971）。
+    # 止めないと、待つ間の問い合わせ 1 回ごとに `Bad response 404` の行が出る。
     def attachment_released?(id, params = {})
       http.get("/api/v1/media/#{id}", {
         headers: create_headers(params[:headers]),
+        quiet_statuses: [404],
       })
       return true
     rescue Ginseng::GatewayError => e

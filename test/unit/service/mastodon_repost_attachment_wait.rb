@@ -8,12 +8,13 @@ module Mulukhiya
     class FakeHTTP
       Response = Struct.new(:code, :body)
 
-      attr_reader :calls
+      attr_reader :calls, :get_options
 
       def initialize(pending: 0, error_code: 404)
         @pending = pending
         @error_code = error_code
         @calls = []
+        @get_options = []
       end
 
       def delete(uri, *)
@@ -26,8 +27,9 @@ module Mulukhiya
         return Response.new(200, '{}')
       end
 
-      def get(uri, *)
+      def get(uri, options = {})
         @calls.push([:get, uri.to_s])
+        @get_options.push(options)
         return Response.new(200, '{}') unless @pending.positive?
         @pending -= 1
         error = Ginseng::GatewayError.new("Bad response #{@error_code}")
@@ -62,6 +64,14 @@ module Mulukhiya
 
       assert_equal([:delete, :get, :get, :get, :post], actions(http))
       assert(http.calls.select {|v| v.first == :get}.all? {|v| v.last.end_with?('/api/v1/media/501')})
+    end
+
+    # 外れるまでの 404 は想定どおりなので、エラー行を止めるよう頼んでいること（#4971）。
+    def test_quiets_expected_not_found
+      http = FakeHTTP.new(pending: 1)
+      repost(http, {media_ids: ['501']})
+
+      assert(http.get_options.all? {|v| v[:quiet_statuses] == [404]})
     end
 
     def test_waits_for_every_attachment
