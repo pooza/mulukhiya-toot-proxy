@@ -344,6 +344,20 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-09 セッション同期の記録
+
+**本番には触っていない**（ログの読み取りのため zugoga・vulcan へ SSH したのみ）。chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`6f9111c1`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4966（webmock 4.1.0）で、CI はどちらも緑。Dependabot アラート **0 件**
+- **Codex**: 直近 5 マージ（#4960〜#4965）に行コメントなし
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1（③見送りのまま）。ginseng-style は SHA 固定のため `127c2854` → v1.1.16 と出る
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントに 12-05「12-07 2:00〜8:00 のメンテナンス」（API の変更ではない）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953・pooza/cure-api#389 は動きなし
+- **chubo2**: 未取り込み 2 コミット（Node.js の更新・#326 / #327）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は -3B の 1 件**（2026-12-09 時点）。shallu の AnnouncementWorker が 12-05 07:23 JST に自サーバへの接続を拒否された（土曜朝の一斉更新の窓・-3A / -39 / -2Q と同時刻）。一過性としてコメントを書いた
+- **harness の upstream**: 新しい stable なし（Mastodon v5.0.0・Misskey は 2026.12.0-beta.1・Akkoma v3.20.1）。`last_checked` を更新
+- **利用者からの報告**（https://misskey.delmulin.com/notes/aujg1rb6ah ）: デルムリン丼で画像付きの投稿に「削除してタグつけ」を行うと、投稿し直しが 422 になり投稿が消えたままになる → #4968・ホットフィックス 5.50.2（PR #4969）。Mastodon の後処理（`RemovalWorker`）が画像を外す前に投稿し直していた。5.0 の仕様変更ではない
+
 ### 2026-12-05 セッション同期の記録
 
 **本番には触っていない**（辞書台帳の生成で本番 4 台へ SSH した読み取りのみ）。chubo2 の Issue 棚卸し（11-26）・harness の upstream（`last_checked` 12-03）はスキップ。
