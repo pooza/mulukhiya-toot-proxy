@@ -201,6 +201,16 @@ git diff Gemfile.lock
 
 - PR #4965（2026-12-05 マージ・#4893 の一部・#4893 は open のまま）: Mastodon 5.0 の用語に合わせた文言。PieFed の手順の「ブックマーク」を SNS ごとの呼び名に（`status.bookmark_label`・Mastodon は「保存」）、ハンドラーの説明から古い公開範囲の名前（未収載・ダイレクト）を外した、フィードの画面を「RSSフィード」に。`config/application.yaml` の版は 5.51.0 へ上げた
 
+## リリース済み: 5.50.2（2026-12-09・ホットフィックス）
+
+本番 4 台へデプロイ済み（23:10 頃・shallu → zugoga → gomander → vulcan・`main` の `c6c74838`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.2)（PR #4969・develop へ戻す PR #4970）。全台 version 5.50.2・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
+
+- #4968: Mastodon で画像付きの投稿に「削除してタグつけ」を行うと、投稿し直しが 422 になり投稿が消えたままになる。デルムリン丼の利用者の報告（https://misskey.delmulin.com/notes/aujg1rb6ah ）
+- ⚠ Mastodon は削除の API を返したあと、画像を投稿から外す処理を `RemovalWorker` で後から行う（0.07〜0.25 秒）。`MastodonService#repost` は削除の 17ms 後に投稿し直していた。4.7.7 → 5.0.0 でこの経路は変わっておらず、5.0 の仕様変更ではない（12-01 より前のログは残っていないので、いつから起きていたかは不明）
+- `GET /api/v1/media/:id`（外れるまでは 404）で最長 5 秒待ってから投稿し直す。ナウプレの整理も同じ経路で直る
+- ステージング dev26 で修正前 422・修正後 200（画像も残る）を確かめた。消えた投稿の本文はログに残らないので戻せない
+- 編集の API（`PUT /api/v1/statuses/:id`）へ切り替える案は、挙動が変わるので見送った（起票はしていない）
+
 ## リリース済み: 5.50.1（2026-12-04・ホットフィックス）
 
 本番 4 台へデプロイ済み（08:43〜08:46・shallu → zugoga → gomander → vulcan・`main` の `b32ffa9e`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.1)（PR #4963・develop へ戻す PR #4964）。全台 version 5.50.1・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
