@@ -357,6 +357,20 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-11 セッション同期の記録
+
+**本番には触っていない。**辞書台帳の生成と chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`bab2ab74`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4959〜#4970）に行コメントなし
+- **Issue**: open 8（#4971・#4953 と on-hold 6）。on-hold 以外でマイルストーンの無いものは無い
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1（③見送りのまま）
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントの取得は空の応答（`JSON::ParserError`・11-17 と同じ一過性と見ている）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
+- **chubo2**: ローカルが 8 コミット遅れ（leech・writersBASE の作業）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-11 時点）。-1X が count 455（+1）＝ 12-08 のきゅあすきーの null byte。コメントを書いた
+- **harness の upstream**: ✅ **Mastodon v5.0.1（12-10）を実走して緑・`verified` を v5.0.1 へ昇格した**（ユーザー依頼・pooza/mastodon はマージ中）。develop `bab2ab74`・`controller=mastodon url=http://localhost:3000` 2066 tests / **0 failures / 0 errors** / 189 omissions。詳細は台帳。Misskey は 2026.12.0-beta.1 まで・Akkoma は v3.20.1
+
 ### 2026-12-09 セッション同期の記録
 
 **本番には触っていない**（ログの読み取りのため zugoga・vulcan へ SSH したのみ）。chubo2 の Issue 棚卸し（11-26）はスキップ。

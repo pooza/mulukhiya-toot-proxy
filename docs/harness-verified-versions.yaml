@@ -19,8 +19,8 @@
 # 運用方針の詳細は MEMORY の feedback_upstream-release-harness-verification 参照。
 
 mastodon:
-  verified: v5.0.0
-  verified_at: '2026-12-03'
+  verified: v5.0.1
+  verified_at: '2026-12-11'
 
 misskey:
   verified: 2026.11.1
@@ -32,7 +32,19 @@ pleroma:
   verified_at: '2026-10-31'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-12-09'
+last_checked: '2026-12-11'
+
+# 2026-12-11 Mastodon v5.0.1（stable・2026-12-10T16:15Z）の実走（ユーザー依頼）:
+#   - 同時に v4.7.8 / v4.6.14 / v4.5.24 / v4.4.31 も出たが、本番は 5.0 なので検証しない。
+#   - 中身はオープンリダイレクトの修正（GHSA-38fc-4fgh-83hr・low）・依存の更新・画面の修正。マイグレーションは無い。
+#     API の変更は引用の 2 つ（`statuses/interaction_policies`・`statuses/quotes`）だけで、モロヘイヤは呼んでいない。
+#   - harness は update-version.sh で `.env` / `.env.example` / `compose.yml` を v5.0.1 に揃え、reset.sh で作り直した。
+#     `/api/v1/instance` で version=5.0.1 を確認。
+#   - develop `bab2ab74` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` / `PLEROMA_*` 0 本。
+#   - **2066 tests / 4391 assertions / 0 failures / 0 errors / 189 omissions**（v5.0.0 と omission 同数）。
+#     `DB 接続に失敗したためスキップ: … user "u"` の 1 行は既知（TestHarnessTest の偽 DSN）。
+#   - ⚠ また `bash -lc` で回して 1 回空振りした（11-19 の注記どおり）。zsh の noclobber でログの上書きにも失敗する。`bash -c` と新しいログ名で回す。
+#   - Misskey は 2026.12.0-beta.1 まで・Akkoma は v3.20.1 のままで、どちらも verified と同じ。
 
 # 2026-12-09 確認: Mastodon は v5.0.0 が最新（RC なし）、Misskey は 2026.12.0-beta.1 のみ、Akkoma は v3.20.1。
 #   - **新しいものは無い。実走・bump とも不要。**`last_checked` の更新のみ。
