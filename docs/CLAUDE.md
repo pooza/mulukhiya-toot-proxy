@@ -357,6 +357,20 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-12 セッション同期の記録
+
+**本番には触っていない。**chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-11）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`c70d09d9`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock・CI 緑）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4963〜#4970）に行コメントなし・PR 本体の申し送りもなし
+- **Issue**: open 8（#4971・#4953 と on-hold 6）。変動なし
+- **ginseng-\* のピン**: **新しく ginseng-core v7.2.0 → v7.2.1**（12-11・pooza/ginseng-core#779: `Ginseng::URI.scan` が読めない候補 1 つで全体を例外にしていたのを、飛ばすように）。本文の URL の扱いに当たる。取り込むかはユーザー判断待ち。fediverse v9.0.0 → v10.0.1 は③見送りのまま
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントも 12-05 のメンテナンス告知が最新（既読）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
+- **辞書台帳**（pooza/chubo2 `af443fb`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。gomander の `v2/fairy.json` が 🟡 間欠 1/144、vulcan / zugoga の delmulin `common.json` が 🟡 → 🟢、`singer.json` が 51 → 56 語
+- **chubo2**: 未取り込み 1 コミット（gomander の mastodon-puma の monit 上限を 2560MB へ）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-12 時点）。12-11 から新しい発生なし
+
 ### 2026-12-11 セッション同期の記録
 
 **本番には触っていない。**辞書台帳の生成と chubo2 の Issue 棚卸し（11-26）はスキップ。
