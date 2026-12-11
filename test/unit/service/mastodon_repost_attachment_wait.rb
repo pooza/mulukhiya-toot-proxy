@@ -90,6 +90,32 @@ module Mulukhiya
       assert_equal([:delete, :post], actions(http))
     end
 
+    # 待ちきれなかったら warn を 1 行残し、投稿し直しまでは届かせる。
+    def test_gives_up_with_warning
+      warnings = []
+      fake_logger = Object.new
+      fake_logger.define_singleton_method(:warn) {|v| warnings.push(v)}
+      @service.define_singleton_method(:logger) {fake_logger}
+      @service.define_singleton_method(:attachment_release_timeout) {0}
+      http = FakeHTTP.new(pending: 1000)
+      repost(http, {media_ids: ['501']})
+
+      assert_equal(:post, actions(http).last)
+      assert_equal(1, warnings.size)
+      assert_equal(['501'], warnings.first[:media_ids])
+    end
+
+    # 待ちきれたときは warn を出さない。
+    def test_no_warning_when_released
+      warnings = []
+      fake_logger = Object.new
+      fake_logger.define_singleton_method(:warn) {|v| warnings.push(v)}
+      @service.define_singleton_method(:logger) {fake_logger}
+      repost(FakeHTTP.new(pending: 1), {media_ids: ['501']})
+
+      assert_empty(warnings)
+    end
+
     # 404 以外の失敗で待ちを打ち切り、投稿し直しまでは届かせる（投稿はもう消えている）。
     def test_other_errors_do_not_stop_reposting
       http = FakeHTTP.new(pending: 5, error_code: 500)

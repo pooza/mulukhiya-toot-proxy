@@ -135,7 +135,7 @@ sequenceDiagram
 - ハッシュタグのRSSフィード / カスタムRSSフィード
 - お知らせの念押し投稿
 - [Annict](https://annict.com/)からの視聴記録取得・投稿
-- ブックマークされた公開投稿の[PieFed](https://join.piefed.social)転送
+- ブックマーク（Mastodon では「保存」、Misskey では「お気に入り」）した公開投稿の[PieFed](https://join.piefed.social)転送
 
 ## セットアップ
 

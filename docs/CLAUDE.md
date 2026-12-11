@@ -209,6 +209,18 @@ git diff Gemfile.lock
 - #4971（2026-12-09・develop `1ec85cc5`）: 「削除してタグつけ」で画像が外れるのを待つ間の 404 を、エラー行として出さない（ginseng-core の `quiet_statuses: [404]`）。dev26 で、404 は通常の記録 1 行だけになり `Bad response 404` の行が消えたことを確かめた
 - PR #4973（2026-12-12 マージ）: ginseng-core を v7.2.1 へ（pooza/ginseng-core#779・`Ginseng::URI.scan` が読めない候補を飛ばし、全体を例外にしない）。ローカルの `rake test` は 2021 tests / 0 failures / 0 errors。⚠ Misskey の `NoteParser#uris` は `URI.scan` を通らないので届かない（pooza/ginseng-fediverse#346）
 
+### リリース前レビュー（5 観点）の結果（2026-12-12）
+
+`v5.50.2..develop` を対象に、5 観点を Sonnet で並列に回した。**赤 0**・黄 1・緑 4。行き先はユーザーが決めた。
+
+- 掃除 PR で直した:
+  - 黄：「削除してタグつけ」で添付が 5 秒で外れなかったとき、何も記録されない。#4971 で待つ間の 404 を止めたので、痕跡がなくなっていた → `warn` を 1 行残す。
+  - 緑：上のテストが無い → 追加した。
+  - 緑：README の「ブックマーク」の表記 → SNS ごとの呼び名を添えた。
+- 記録のみ:
+  - 緑：`/mulukhiya/api/about` の `config.status` に `bookmark_label` が無い。今は設定画面しか使わない。使う側が出てきたら足す。
+  - 緑：Mastodon 4.x のサーバーでも、設定画面の PieFed の説明が「保存」と出る（4.x の画面は「ブックマーク」）。機能への影響は無い。
+
 ## リリース済み: 5.50.2（2026-12-09・ホットフィックス）
 
 本番 4 台へデプロイ済み（23:10 頃・shallu → zugoga → gomander → vulcan・`main` の `c6c74838`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.2)（PR #4969・develop へ戻す PR #4970）。全台 version 5.50.2・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
