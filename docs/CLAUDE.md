@@ -195,7 +195,11 @@ git diff Gemfile.lock
 
 ## 開発中: 5.51.0
 
-**5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
+**5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。2026-12-12 に完了して閉じた:
+  - きゅあすきーが 12-05 に `tags.json` へ切り替わったのをアクセスログで確かめた（`dic.json` の取得は 1 日 144 → 0）。
+  - `dic.json` を止めた。nginx は 410（pooza/mastodon `4e70d9da74`・chubo2 のセッション）、GAS は @6 で `dic` と `doGet` の既定を外した（pooza/cure-api#450・makoto2 のセッション・URL は同じ）。`tags` 2,411 語・`pron` 2,412 件で変わらず。
+  - 古いシートは中身だけ消し、名前を「dic の GAS（中身なし）」にした（ユーザー）。⚠ **`tags` / `pron` の GAS はこのシートに付いているので、ファイルは消さない**。台帳の「真琴単語」の行は廃止の形にした。
+  - 新しい辞書を cure-api に載せる件（pooza/cure-api#441）はユーザー判断で切り離した＝こちらでは追わない。sync スキルの §6-5 と `dic_successor_watch.rb` は消した。
 
 - #4851（Mastodon 5.0 でモロヘイヤとの連携面を確認する）: 2026-12-05 に閉じた「Mastodon 5.0 対応」マイルストーンから移した。同日に Wiki の DM の案内と古い公開範囲の名前を直して閉じた（wiki `a2cd2f7`・コマンドトゥート・MentionVisibilityHandler・webhook・ハッシュタグの概要・メディアカタログ）。ナビの「API」の 404 は pooza/mastodon#1028（フォーク側）。#4893 は同日に on-hold にした（公開範囲の ja の訳待ち）
 
