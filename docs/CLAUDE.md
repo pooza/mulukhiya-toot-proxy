@@ -221,6 +221,15 @@ git diff Gemfile.lock
   - 緑：`/mulukhiya/api/about` の `config.status` に `bookmark_label` が無い。今は設定画面しか使わない。使う側が出てきたら足す。
   - 緑：Mastodon 4.x のサーバーでも、設定画面の PieFed の説明が「保存」と出る（4.x の画面は「ブックマーク」）。機能への影響は無い。
 
+### リリース準備の結果（2026-12-12）
+
+- **セキュリティ**: Dependabot の open は 0 件、bundler-audit も問題なし。Dependabot の #4972（test-unit 3.8.0・webmock）をマージし、`bundle update` を develop へ直接入れた（`553a3e2a`・puma 8.2.0・redis-client 0.32.0・faraday 2.16.0・jwt 3.4.0・sanitize 7.0.4・sequel 5.111.1・pg 1.7.1 ほか、テスト専用の webmock 5.1.0・diff-lcs 2.1.0）。ginseng-\* と `BUNDLED WITH` は動かしていない
+- **harness 3 系統**（develop `553a3e2a`・各系とも別の環境で回し、相手の変数は 0 本）:
+  - Mastodon v5.0.1: `controller=mastodon url=http://localhost:3000` 2068 tests / **0 failures / 0 errors** / 189 omissions
+  - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2068 tests / **0 failures / 0 errors** / 173 omissions
+  - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2068 tests / **0 failures / 0 errors** / 180 omissions
+- **ステージング 5 台**（dev24〜27・dev29、`553a3e2a`）: `config: OK`・外から health 200・version 5.51.0。dev27 は再起動直後に 502 → 20 秒後に 200（puma の起動待ち）。画面の文言（設定画面の PieFed の説明・RSSフィード）はユーザーが目視で確かめた
+
 ## リリース済み: 5.50.2（2026-12-09・ホットフィックス）
 
 本番 4 台へデプロイ済み（23:10 頃・shallu → zugoga → gomander → vulcan・`main` の `c6c74838`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.2)（PR #4969・develop へ戻す PR #4970）。全台 version 5.50.2・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
