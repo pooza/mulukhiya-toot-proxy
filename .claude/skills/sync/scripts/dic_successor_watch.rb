@@ -6,7 +6,7 @@ require 'open3'
 BASELINE = {'tags' => 2408, 'pron' => 2409}.freeze # 2026-11-29
 
 # dic.json は 2026-12-12 に止めた（nginx が 410）。410 のままなら 🟢、それ以外は 🔴。
-status = Open3.capture3('curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '60',
+status = Open3.capture3('curl', '-s', '-o', File::NULL, '-w', '%{http_code}', '--max-time', '60',
   'https://precure.ml/api/dic/v1/dic.json').first
 puts "dic.json\t#{status}（2026-12-12 に停止・基準 410） #{status == '410' ? '🟢' : '🔴 410 でない'}"
 
