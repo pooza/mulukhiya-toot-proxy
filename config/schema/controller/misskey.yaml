@@ -58,6 +58,8 @@ properties:
     type: object
   status:
     properties:
+      bookmark_label:
+        type: string
       label:
         type: string
       spoiler_text:

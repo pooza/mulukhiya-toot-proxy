@@ -8,12 +8,13 @@ module Mulukhiya
     class FakeHTTP
       Response = Struct.new(:code, :body)
 
-      attr_reader :calls
+      attr_reader :calls, :get_options
 
       def initialize(pending: 0, error_code: 404)
         @pending = pending
         @error_code = error_code
         @calls = []
+        @get_options = []
       end
 
       def delete(uri, *)
@@ -26,8 +27,9 @@ module Mulukhiya
         return Response.new(200, '{}')
       end
 
-      def get(uri, *)
+      def get(uri, options = {})
         @calls.push([:get, uri.to_s])
+        @get_options.push(options)
         return Response.new(200, '{}') unless @pending.positive?
         @pending -= 1
         error = Ginseng::GatewayError.new("Bad response #{@error_code}")
@@ -64,6 +66,14 @@ module Mulukhiya
       assert(http.calls.select {|v| v.first == :get}.all? {|v| v.last.end_with?('/api/v1/media/501')})
     end
 
+    # 外れるまでの 404 は想定どおりなので、エラー行を止めるよう頼んでいること（#4971）。
+    def test_quiets_expected_not_found
+      http = FakeHTTP.new(pending: 1)
+      repost(http, {media_ids: ['501']})
+
+      assert(http.get_options.all? {|v| v[:quiet_statuses] == [404]})
+    end
+
     def test_waits_for_every_attachment
       http = FakeHTTP.new(pending: 1)
       repost(http, {media_ids: ['501', '502']})
@@ -78,6 +88,32 @@ module Mulukhiya
       repost(http, {})
 
       assert_equal([:delete, :post], actions(http))
+    end
+
+    # 待ちきれなかったら warn を 1 行残し、投稿し直しまでは届かせる。
+    def test_gives_up_with_warning
+      warnings = []
+      fake_logger = Object.new
+      fake_logger.define_singleton_method(:warn) {|v| warnings.push(v)}
+      @service.define_singleton_method(:logger) {fake_logger}
+      @service.define_singleton_method(:attachment_release_timeout) {0}
+      http = FakeHTTP.new(pending: 1000)
+      repost(http, {media_ids: ['501']})
+
+      assert_equal(:post, actions(http).last)
+      assert_equal(1, warnings.size)
+      assert_equal(['501'], warnings.first[:media_ids])
+    end
+
+    # 待ちきれたときは warn を出さない。
+    def test_no_warning_when_released
+      warnings = []
+      fake_logger = Object.new
+      fake_logger.define_singleton_method(:warn) {|v| warnings.push(v)}
+      @service.define_singleton_method(:logger) {fake_logger}
+      repost(FakeHTTP.new(pending: 1), {media_ids: ['501']})
+
+      assert_empty(warnings)
     end
 
     # 404 以外の失敗で待ちを打ち切り、投稿し直しまでは届かせる（投稿はもう消えている）。

@@ -52,22 +52,38 @@ module Mulukhiya
     #
     # `GET /api/v1/media/:id` は投稿から外れた添付しか返さない（外れるまでは 404）ので、それで待つ。
     # 待ちきれなかったときは、そのまま投稿し直す（従来どおりの結果になるだけ）。
+    # ⚠ 待ちきれなかったことは warn で 1 行残す。待つ間の 404 は止めている（#4971）ので、
+    # 残さないと、投稿し直しが 422 になったときに原因を辿る手がかりが無い。
     def wait_for_released_attachments(ids, params = {})
       ids = Array(ids).compact
       return true if ids.empty?
-      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + ATTACHMENT_RELEASE_TIMEOUT
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + attachment_release_timeout
       pending = ids.dup
       loop do
         pending.reject! {|id| attachment_released?(id, params)}
         return true if pending.empty?
-        return false if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+          logger.warn(
+            message: 'attachments not released before repost',
+            media_ids: pending,
+            timeout: attachment_release_timeout,
+          )
+          return false
+        end
         sleep(ATTACHMENT_RELEASE_INTERVAL)
       end
     end
 
+    def attachment_release_timeout
+      return ATTACHMENT_RELEASE_TIMEOUT
+    end
+
+    # ⚠ 外れるまでの 404 は想定どおりの答えなので、`quiet_statuses` でエラー行を止める（#4971）。
+    # 止めないと、待つ間の問い合わせ 1 回ごとに `Bad response 404` の行が出る。
     def attachment_released?(id, params = {})
       http.get("/api/v1/media/#{id}", {
         headers: create_headers(params[:headers]),
+        quiet_statuses: [404],
       })
       return true
     rescue Ginseng::GatewayError => e

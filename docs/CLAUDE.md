@@ -193,7 +193,71 @@ git diff Gemfile.lock
 # 5. 問題なければコミット
 ```
 
-## 開発中: 5.50.0
+## 開発中: 5.51.0
+
+**5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。2026-12-12 に完了して閉じた:
+  - きゅあすきーが 12-05 に `tags.json` へ切り替わったのをアクセスログで確かめた（`dic.json` の取得は 1 日 144 → 0）。
+  - `dic.json` を止めた。nginx は 410（pooza/mastodon `4e70d9da74`・chubo2 のセッション）、GAS は @6 で `dic` と `doGet` の既定を外した（pooza/cure-api#450・makoto2 のセッション・URL は同じ）。`tags` 2,411 語・`pron` 2,412 件で変わらず。
+  - 古いシートは中身だけ消し、名前を「dic の GAS（中身なし）」にした（ユーザー）。⚠ **`tags` / `pron` の GAS はこのシートに付いているので、ファイルは消さない**。台帳の「真琴単語」の行は廃止の形にした。
+  - 新しい辞書を cure-api に載せる件（pooza/cure-api#441）はユーザー判断で切り離した＝こちらでは追わない。sync スキルの §6-5 と `dic_successor_watch.rb` は消した。
+
+- #4851（Mastodon 5.0 でモロヘイヤとの連携面を確認する）: 2026-12-05 に閉じた「Mastodon 5.0 対応」マイルストーンから移した。同日に Wiki の DM の案内と古い公開範囲の名前を直して閉じた（wiki `a2cd2f7`・コマンドトゥート・MentionVisibilityHandler・webhook・ハッシュタグの概要・メディアカタログ）。ナビの「API」の 404 は pooza/mastodon#1028（フォーク側）。#4893 は同日に on-hold にした（公開範囲の ja の訳待ち）
+
+- PR #4965（2026-12-05 マージ・#4893 の一部・#4893 は open のまま）: Mastodon 5.0 の用語に合わせた文言。PieFed の手順の「ブックマーク」を SNS ごとの呼び名に（`status.bookmark_label`・Mastodon は「保存」）、ハンドラーの説明から古い公開範囲の名前（未収載・ダイレクト）を外した、フィードの画面を「RSSフィード」に。`config/application.yaml` の版は 5.51.0 へ上げた
+
+- 5.50.2（#4968）を develop へ戻した（PR #4970・2026-12-09）
+- #4971（2026-12-09・develop `1ec85cc5`）: 「削除してタグつけ」で画像が外れるのを待つ間の 404 を、エラー行として出さない（ginseng-core の `quiet_statuses: [404]`）。dev26 で、404 は通常の記録 1 行だけになり `Bad response 404` の行が消えたことを確かめた
+- PR #4973（2026-12-12 マージ）: ginseng-core を v7.2.1 へ（pooza/ginseng-core#779・`Ginseng::URI.scan` が読めない候補を飛ばし、全体を例外にしない）。ローカルの `rake test` は 2021 tests / 0 failures / 0 errors。⚠ Misskey の `NoteParser#uris` は `URI.scan` を通らないので届かない（pooza/ginseng-fediverse#346）
+
+### リリース前レビュー（5 観点）の結果（2026-12-12）
+
+`v5.50.2..develop` を対象に、5 観点を Sonnet で並列に回した。**赤 0**・黄 1・緑 4。行き先はユーザーが決めた。
+
+- 掃除 PR で直した:
+  - 黄：「削除してタグつけ」で添付が 5 秒で外れなかったとき、何も記録されない。#4971 で待つ間の 404 を止めたので、痕跡がなくなっていた → `warn` を 1 行残す。
+  - 緑：上のテストが無い → 追加した。
+  - 緑：README の「ブックマーク」の表記 → SNS ごとの呼び名を添えた。
+- 記録のみ:
+  - 緑：`/mulukhiya/api/about` の `config.status` に `bookmark_label` が無い。今は設定画面しか使わない。使う側が出てきたら足す。
+  - 緑：Mastodon 4.x のサーバーでも、設定画面の PieFed の説明が「保存」と出る（4.x の画面は「ブックマーク」）。機能への影響は無い。
+
+### リリース準備の結果（2026-12-12）
+
+- **セキュリティ**: Dependabot の open は 0 件、bundler-audit も問題なし。Dependabot の #4972（test-unit 3.8.0・webmock）をマージし、`bundle update` を develop へ直接入れた（`553a3e2a`・puma 8.2.0・redis-client 0.32.0・faraday 2.16.0・jwt 3.4.0・sanitize 7.0.4・sequel 5.111.1・pg 1.7.1 ほか、テスト専用の webmock 5.1.0・diff-lcs 2.1.0）。ginseng-\* と `BUNDLED WITH` は動かしていない
+- **harness 3 系統**（develop `553a3e2a`・各系とも別の環境で回し、相手の変数は 0 本）:
+  - Mastodon v5.0.1: `controller=mastodon url=http://localhost:3000` 2068 tests / **0 failures / 0 errors** / 189 omissions
+  - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2068 tests / **0 failures / 0 errors** / 173 omissions
+  - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2068 tests / **0 failures / 0 errors** / 180 omissions
+- **ステージング 5 台**（dev24〜27・dev29、`553a3e2a`）: `config: OK`・外から health 200・version 5.51.0。dev27 は再起動直後に 502 → 20 秒後に 200（puma の起動待ち）。画面の文言（設定画面の PieFed の説明・RSSフィード）はユーザーが目視で確かめた
+
+## リリース済み: 5.50.2（2026-12-09・ホットフィックス）
+
+本番 4 台へデプロイ済み（23:10 頃・shallu → zugoga → gomander → vulcan・`main` の `c6c74838`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.2)（PR #4969・develop へ戻す PR #4970）。全台 version 5.50.2・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
+
+- #4968: Mastodon で画像付きの投稿に「削除してタグつけ」を行うと、投稿し直しが 422 になり投稿が消えたままになる。デルムリン丼の利用者の報告（https://misskey.delmulin.com/notes/aujg1rb6ah ）
+- ⚠ Mastodon は削除の API を返したあと、画像を投稿から外す処理を `RemovalWorker` で後から行う（0.07〜0.25 秒）。`MastodonService#repost` は削除の 17ms 後に投稿し直していた。4.7.7 → 5.0.0 でこの経路は変わっておらず、5.0 の仕様変更ではない（12-01 より前のログは残っていないので、いつから起きていたかは不明）
+- `GET /api/v1/media/:id`（外れるまでは 404）で最長 5 秒待ってから投稿し直す。ナウプレの整理も同じ経路で直る
+- ステージング dev26 で修正前 422・修正後 200（画像も残る）を確かめた。消えた投稿の本文はログに残らないので戻せない
+- 編集の API（`PUT /api/v1/statuses/:id`）へ切り替える案は、挙動が変わるので見送った（起票はしていない）
+
+## リリース済み: 5.50.1（2026-12-04・ホットフィックス）
+
+本番 4 台へデプロイ済み（08:43〜08:46・shallu → zugoga → gomander → vulcan・`main` の `b32ffa9e`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.1)（PR #4963・develop へ戻す PR #4964）。全台 version 5.50.1・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
+
+- #4962: 猫耳の判定（`POST /account/is_cat`）が自サーバの利用者のアクターを署名なしで取りに行き、Mastodon 5.0 にした shallu で 12-03 から全件 401 になっていた（11-25〜12-02 はすべて 200・件数は 1 日 30〜70 件のまま）。chubo2 のセッションがログの 401 の増加として見つけた
+- ⚠ Mastodon 5.0 は `AUTHORIZED_FETCH` も `Setting.authorized_fetch` も無いと `actors` になり、アクターの取得に署名が要る。zugoga・gomander も 5.0 に上げれば同じになる。他のサーバーの 5.0 が返す 401 は「猫ではない」で正しいので手を入れない
+- 自サーバの acct は DB から読む（Misskey は `user."isCat"`、列の無い系統は false）。ステージング dev25・dev27 の実 DB で読めることを確かめた（デプロイはせず、新しいファイルを読み込ませて確認）
+- 次のマイルストーン（5.51.0）が大きめなので、ユーザーの判断でホットフィックスにした
+- vulcan は上げる前に `schedules` に個人の `decoration_initialize_<名前>` が無いことを確かめた
+
+## リリース済み: 5.50.0（2026-12-03）
+
+本番 4 台へデプロイ済み（17:59〜18:08・shallu → zugoga → gomander → vulcan・`main` の `ddbfaa06`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.50.0)（PR #4961）。全台 version 5.50.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
+
+- vulcan は上げる前に `schedules` に個人の `decoration_initialize_<名前>` が無い＝実況中の人がいないことを確かめた
+- デプロイ直後の error は、zugoga の再起動の瞬間に shallu が番組表を引いた 502 と、リモートのアカウントの取得の 401（デプロイ前からある平常）だけ
+- ⚠ shallu は monit を戻した直後に `mulukhiya` が `Connection failed` と出た。次の巡回で OK に戻った（前回の判定が残っていただけ）
+- Issue（#4945・#4946・#4952・#4957）は develop 宛ての PR だったので自動では閉じず、リリース後に手で閉じた
 
 [マイルストーン 5.50.0](https://github.com/pooza/mulukhiya-toot-proxy/milestone/654)。`config/application.yaml` は 5.50.0 へバンプ済み（2026-11-28）。
 
@@ -219,8 +283,6 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
   - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2057 tests / **0 failures / 0 errors** / 173 omissions
   - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2057 tests / **0 failures / 0 errors** / 180 omissions
 - **ステージング 5 台**（dev24〜27・dev29、`a9e3bfe9`）: `config: OK`・外から health 200・version 5.50.0。about の `repost` は Akkoma でも true。dev29 の `media_update` は false のまま（nginx の pooza/chubo2#324 待ち）。画面のファイル（`views/`・`public/`）は 5.49.0 から変わっていない
-
-**5.51.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-11-29 に新設）: #4953（タグ辞書のシートを扱いやすいものへ置き換え、`dic.json` を止めるまで追う）。新しいシートはユーザーが作った（2026-11-29・語は今と一致）。GAS の書き換えは pooza/cure-api#425を同日 06:06 に反映済み（@5。戻すなら @4）。残りは `dic.json` の停止。毎回の同期（sync スキルの 6-5）で進み具合を見る。
 
 ## リリース済み: 5.49.0（2026-11-28）
 
@@ -319,123 +381,63 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
   - #4920: dev29 の `/mulukhiya/api/media` は 200・メタデータあり・1 回目 0.52 秒 → 2 回目 0.18 秒。再起動の後にエラーなし
   - WebUI: 画面のファイル（`views/`・`public/`）の変更は無し。dev29 のメディアカタログはユーザーが目視で OK。dev27 の設定画面はデコが未登録で選択肢が出ない（ダイスキーで出る想定・ユーザー判断で省略）。`docs/api.md` の認証の表記を Bearer に直した（`1a2b3105`）
 
-## リリース済み: 5.47.2（2026-11-19・ホットフィックス）
-
-本番 4 台へデプロイ済み（21:35〜21:37・shallu → zugoga → gomander → vulcan・`main` の `769b71b5`・**Ruby 4.0.9 → 4.0.10**）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.47.2)。全台 version 5.47.2・Ruby 4.0.10・YJIT 有効・health 200・`config: OK`・monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
-
-- **PR #4927（#4926）**: `.ruby-version` を 4.0.10 へ。Ruby の正規表現と String の脆弱性 7 件（2026-11-18 の告知）。うち 2 件は細工した文字列を `downcase` するだけで起き、モロヘイヤは投稿本文のハッシュタグを `downcase` しているので当たる。起票は ginseng-style の配布（pooza/ginseng-style#156）、サーバー側は pooza/chubo2#316
-  - 同梱の bundler は 4.0.20 のままで `BUNDLED WITH` は動かず、`Gemfile.lock` の差分なし
-  - harness（ブランチ・4.0.10）: Mastodon v4.7.6 1992 tests / 189 omissions・Misskey 2026.11.0 1992 tests / 173 omissions。両系とも **0 failures / 0 errors**。Pleroma 系は回していない（ホットフィックス）
-  - ステージングは dev25 / dev27 にブランチのまま載せて health・version・YJIT を確かめた
-- ⚠ **Ruby を上げる回は、本番で先に `RBENV_VERSION=<新しい版> bundle install` を流しておくと、止めている時間が短くなる**（lock が動かない回に限る。サービスは止めずに gem だけ入る）。今回は 4 台とも 1 分前後で済んだ
-- ⚠ zugoga だけ再起動 20 秒後の health が 503 で、直後に取り直すと 200。内訳は取れていない（再起動直後の一過性と見ている）
-- ⚠ CI の Mastodon 系は `apt install` の 10 分タイムアウト（Ubuntu のミラーにつながらない）で 2 回落ち、3 回目で緑
-- ⚠ ステージングで別ブランチを `git fetch origin` だけで取れないことがある（refspec が develop だけ）。`+refs/heads/<branch>:refs/remotes/origin/<branch>` を明示する。**取得が成功してから sidekiq を止める**（dev25 で止めたまま数十秒 503 にした）
-
-## リリース済み: 5.47.1（2026-11-18・ホットフィックス）
-
-本番 4 台へデプロイ済み（07:21〜07:22・`main` の `4e46cad0`）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.47.1)。全台 version 5.47.1・health 200・`config: OK`・monit 復帰・vulcan は `NRestarts=0`。develop へは PR #4925 で戻した（version 行は develop の 5.48.0 を採った）。
-
-- **PR #4923**: HEIF を開く libheif の基準（`LibHeif::SAFE_VERSION`）を 1.23.4 → 1.23.7。5.47.0 のデプロイ後に、ユーザーの「ダイスキーで HEIF を使うには」という質問から調べて分かった
-  - 1.23.4 のあとも勧告が続いていた（1.23.5 は 09-21・1.23.6 は 10-05 で high 4 件・1.23.7 は 10-26 で high 13 件。ヒープの解放後の使用・バッファ溢れを含む）。未修正の high が 1 件（`stsc` の二乗の CPU 消費・GHSA-74mj-m37q-h3q9）
-  - FreeBSD 3 台（quarterly の pkg は 1.23.6）は 07:02〜07:22 の間だけ HEIF を開いていた。その間に HEIF の取り込みは無かった
-  - dev25（1.23.6）でブランチのまま `enabled: false` と、HEIF の取り込みが 422 になることを確かめた
-- ⚠ **固定の版はすぐ古くなる。**基準を上げるときは `gh api repos/strukturag/libheif/security-advisories` の `patched_versions` の最大を見る。設定で上げられるようにする件は #4924（5.48.0）
-- ⚠ **vulcan（Ubuntu 26.04 LTS）は版の判定では開かない。**LTS は修正を版の番号を変えずに取り込み（`1.21.2-3ubuntu0.7`）、libheif の GHSA には CVE 番号が無いので、Ubuntu の変更履歴と突き合わせられない
-- ⚠ HEIF の取り込みを試すとき、`X-Mulukhiya` ヘッダを付けるとモロヘイヤを素通りする（Mastodon が 500 を返す）
-
-## リリース済み: 5.47.0（2026-11-18）
-
-本番 4 台へデプロイ済み（07:02〜07:04・shallu → zugoga → gomander → vulcan・`main` の `cc57848c`・Ruby 4.0.9 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.47.0)。全台 version 5.47.0・health 200・`config: OK`・monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。デプロイ後の Sentry の新着なし。
-起動時の libheif のログは、FreeBSD 3 台が 1.23.6 で開き、vulcan は 1.21.2 で閉じている（#4734 の設計どおり）。
-
-[マイルストーン 5.47.0](https://github.com/pooza/mulukhiya-toot-proxy/milestone/647)（クローズ済み・#4880 は 5.48.0 へ移した）。2026-10-31 に on-hold を見直し、止める条件が無くなっていたものを載せた。
-
-- リリースの準備（2026-11-18）:
-  - 掃除 PR #4921 をマージした（CI 緑・Codex 指摘なし）。`bundle update`（puma 8.1.2・sinatra 4.2.2・websocket-driver 0.9.0 ほか）は develop へ直接（`c426c559`）。Dependabot 0 件・bundler-audit 脆弱性なし
-  - harness（`c426c559`）: Mastodon v4.7.5 1992 tests / 189 omissions・Misskey 2026.11.0 1992 tests / 173 omissions・Akkoma 3.20.1 1992 tests / 180 omissions。3 系統とも **0 failures / 0 errors**
-  - ステージング 4 台（`c426c559`）: `config: OK`・health 200・version 5.47.0。dev25 / dev27 で `GET /handler/list` に alert のハンドラが出ないこと、libheif のログ（dev25 は開く・dev27 は閉じる）を確かめた。設定画面のハンドラの節（Y1）はユーザーが目視した
-  - リリース PR #4922。リリースノートに #4880 の注意書き（mecab 型は 5.48.0 で読めなくなる予定）を入れた
-
-- ✅ **2026-11-10（5.46.0 のリリース後）に develop へ 3 本マージした**（ユーザー承認・どれも CI 緑・Codex 指摘なし）:
-  - #4902（手順 12 の掃除）: 元の投稿が公開・未収載でなければ、リアクションの返信は相手だけに送る（Misskey は `visibleUserIds` も渡す）／Pleroma の絵文字をパスへ符号化／`docs/api.md` に Pleroma の口。
-    ⚠ 非公開の投稿への返信を実際に送る経路（特に Misskey の `specified`）は未確認。5.47.0 の harness とステージングで見る
-  - #4894（#4195・利用者向けのハンドラ一覧）→ #4895（#4196・切り替え）。#4895 に develop を取り込むとき、`api_controller.rb`・`handler.rb`・`docs/api.md` の競合を両方残す形で解いた。
-    ⚠ 噛み合わせを 1 か所直した: `toggleable: false` のハンドラは一覧の `disabled` を常に false にする（利用者の設定が効かないので、動いているのに無効と見えていた）
-  - ✅ **#4197（設定画面）も同日に PR #4903 でマージした**（ユーザー承認・CI 緑）。環境設定の画面に「ハンドラ」の節を足した。
-    Codex の P2（同じチェックを続けて切り替えると、返る順で逆の値が保存される）は `2da431b7` で直し、返信・👍 済み。
-    dev25 でブランチのまま API（一覧 31 件・切り替え 200・切り替えられないもの 422）とユーザーの目視で確かめた。⚠ `/mulukhiya/app/test` の JS のテストは未実行（ブラウザ拡張が Vivaldi で使えない）。
-    ⚠ `POST /handler/config` は本文の `token` だけでは 403。`Authorization` ヘッダが要る（画面は axios の既定のヘッダで送るので問題ない）
-- ✅ **#4896 + #4899 を PR #4904 でマージした**（2026-11-10・ユーザー承認・CI 緑・Codex 指摘なし）。ginseng-core v7.0.0・fediverse v8.0.0（ほか style v1.1.15・postgres v2.0.3・web / youtube v4.0.0）。
-  `Listener` はストリーミングのトークンをヘッダで渡す。harness 3 系統とも 0 failures / 0 errors（`2c55b4ab`）。
-  dev25 / dev27 でブランチのままデーモンを止めて起動し直し（7.0.0 の身元の確認で止まらない）、info の bot へのメンションで listener の最後のイベントが更新されることを確かめた（Misskey の `main` も認証されている）。
-  ⚠ Mastodon はフォローしていない相手からの DM を通知のリクエストへ回すので、listener の確かめは**未収載のメンション**で送る。
-  ⚠ **#4895 のテスト（`UserHandlerConfigTest`）は harness でだけ 4 件落ちていた**（偽物を `sns` で差していて、`before` が作る本物が残る）。`sns_class` の差し替えに直した（`af9911c7`）。CI には harness が無いので表に出なかった
-- 🟡 **#4898 の 1・3・4 を PR #4905 でマージした**（2026-11-10・ユーザー承認・CI 緑・Codex 指摘なし）。
-  gem と同じ中身の写しを消した（`MisskeyService#oauth_server_metadata`・`Environment.name` / `test?` / `development?` / `production?`・`Postgres.config?`）。
-  ginseng-redis は v2.1.0。JSON の `get` / `set` の写し 7 本を `JSONStorage` へ寄せた。写しの `MediaMetadataStorage#get` は、無い鍵で NameError を投げていた（`supernil`）。
-  ロックの道具と Postgres の `connected?` / `reconnect` / `pool` は残すと決めた（ユーザー判断）。返せる余地は pooza/ginseng-redis#81・pooza/ginseng-postgres#122 で伝えた。
-  dev25 / dev27 で health 200 を確かめ、`ScheduledStatusStorage` の往復と `MediaMetadataStorage` の無い鍵（nil）も確かめた。
-  ✅ 残りの 2（`Mulukhiya::Redis#initialize` の写し）は、pooza/ginseng-redis#80 の着地を受けて 2026-11-15 に消した（`74a0b5fd`・ginseng-redis v2.1.1）。#4898 の作業はすべて済んだ
-- ✅ **#4897 を PR #4906 でマージした**（2026-11-10・ユーザー承認・CI 緑・Codex 指摘なし）。`ItunesMusicVideoURI` で `/music-video/` を `/jp/music-video/<id>` へ短縮する。
-  ユーザー判断で、曲（`/song/`）の短縮でも `?uo=4` を落とすようにした。dev25 / dev27 で、MV と曲の URL がハンドラで書き換わることを確かめた。
-  ⚠ CI の Misskey 系は、この日 2 回とも `apt install` の 10 分タイムアウトで落ちた（テストより前）。落ちたジョブだけ流し直すと緑になった
-- ✅ **#4900 を PR #4907 でマージした**（2026-11-10・ユーザー承認・CI 緑・Codex 指摘なし）。Pleroma 系（Akkoma）で WebUI の自分の投稿の一覧（`data.account_timeline`）を使えるようにした。
-  `app/query/pleroma/statuses.sql.erb` で activities から公開・未収載・フォロワー限定の自分の投稿を引き、`Status` は API から読む（`service` にトークンを持たせてフォロワー限定も読む）。
-  dev29 で一覧・検索・2 ページ目を確かめた。Pleroma 系の全件は 1957 tests / 0 failures / 0 errors。dev29 は develop に戻し、dev25 / dev27 へも反映した（health 200）。
-  CI の omission の上限は Mastodon 384・Misskey 371 に上げた（アカウント依存のテストが 2 件増えた）。⚠ この日の CI は `apt install` の 10 分タイムアウトで計 5 回落ちた。落ちたジョブだけ流し直すと緑になる
-- ✅ **2026-11-15 に PR #4916（#4734・HEIF を libheif の版で戻す）・#4917（ginseng-fediverse 9.0.0）・#4918（#4910・Akkoma の残りのハンドラとお知らせ）をマージした**（ユーザー承認・CI 緑・Codex 指摘なし）。
-  HEIF は dev25（libheif 1.23.6）で HEIC が WebP になり、dev27・dev29（1.21.2）では閉じたまま。#4910 は Pleroma 系で外すハンドラが無く、お知らせ（`features/announcement`）を戻した
-- ✅ develop へ直接: puma 8.1.0（bundler-audit の勧告 3 件・`e8e222c0`）
-- ✅ **#4911（Akkoma のメディアカタログ）を PR #4919 でマージした**（2026-11-15・ユーザー承認・CI 緑）。Codex の P2（キーワードを投稿単位で当てていた）は添付 1 件ごとに直し、返信・👍 済み。dev29 は develop に戻した（health 200・`/api/media` 200）。
-  CI の omission の上限は Mastodon 389・Misskey 376 に上げた（Akkoma の DB が要るテストが 2 本増えた）。経緯: PR を出した時点でdev29 で偽の大量データを入れて EXPLAIN を取り（ROLLBACK 済み）、Pleroma 系の全件 1982 tests / 0 failures / 0 errors。
-  ⚠ dev29 に info の公開の投稿（添付 2 枚 × 3 件）を置いた（カタログのテストの材料）。⚠ 偽のデータの分だけ `objects` の連番が 31 万へ飛んでいる（害なし）
-- 🟡 **#4880 の手順 2 を終えた**（2026-11-15）。precure.ml の `tags.json` の口は pooza/chubo2#314（はじめ pooza/mastodon#1006 で頼んだが、nginx の設定なので移した）。
-  gomander の `local.yaml` を `tags.json`（`type: related`）へ切り替え、再起動した（ユーザー承認）。切り替え前後とも 10/10・空 0・3,968 語。dev25 も同じ切り替え。元の設定は両機の `config/local.yaml.bak-4880`。
-  残りは手順 3（注意書き）・4（`MecabRemoteDictionary` を消す・注意書きの次の版）・5（`dic.json` を止める）
-  - ✅ 手順 3 の wiki を 2026-11-17 に書いた（wiki `ba86fa5`・「公開されている辞書」「ハッシュタグ辞書」「タグ付けに関する設定項目」）。mecab 型は 5.48.0 で読めなくなる予定と案内した。
-    ⚠ **リリースノート（5.47.0）にも同じ注意書きを入れる。**#4880 は閉じずに 5.48.0 へ移し、手順 4 を行う
-- 📌 #4912（5.48.0）の範囲を 2026-11-17 に決めた（ユーザー判断・Issue にコメント済み）。**5.47.0 を出してから着手する。**
-  付けたデコ 1 つだけを外す（ID を別に保存・丸ごとの上書きをやめる・PR #4914 の Codex の P2 も直る）、通知に番組名とデコ名、実況中かどうかと外れる時刻を返す API
-- ⚠ dev25 / dev27 は次に develop を載せるとき `bundle install` が要る（puma 8.1.0）
-- Akkoma の「2 件を切らさない」: 5.46.0 で #4861・#4884 を閉じたので、#4900（自分の投稿の一覧・`account_timeline`）と #4901（ストリーミング・段階 6）を起票して 5.47.0 に載せた
-- ✅ **Misskey 2026.11.0 を harness で検証し、verified を昇格した**（2026-11-12）。develop `05383a94` で 1962 tests / **0 failures / 0 errors** / 168 omissions。
-  ⚠ 本番の Misskey 系へ上げる前に **Node.js の版を確かめる**（22 は起動しない・24.22.3 / 26.13.1 以上）。インフラ側（chubo2）の話
-
-- #4195 → #4196 → #4197（ユーザー向けハンドラートグル。依存の #4194 はクローズ済み）
-  - ✅ 2026-11-06 に #4195（PR #4894）・#4196（PR #4895）を draft で出した。⚠ **develop は 5.46.0 のリリース PR の元なので、5.46.0 を出すまでマージしない**（ユーザー判断）。
-    2 本は別々に develop から切った（`docs/api.md` の同じ箇所に足しているので、後の方で衝突を解く）
-  - #4196 で `Handler#disable?` が `toggleable` を見ていなかったのを直した（ユーザー判断 A）。`invalid_command`・`remote_tag` は利用者の設定では止まらなくなる。既に止めている設定も無視される
-  - #4197（設定画面）は **2 本のマージを待って着手する**（ユーザー判断）
-- #4229（rails-erb-lint の更新が無いので外して `ostruct` を消す）。⚠ **`erb_lint` へは替えなかった**（2026-11-13・ユーザー判断）。
-  erb_lint 0.9.0 は HTML 向けで、わざと壊した .erb（`<%= foo( %>`・end の無い if）を見逃した。
-  `rake erb:lint` は標準の ERB（`Ginseng::Template` と同じ `trim_mode: '-'`）でコンパイルして構文エラーを見るだけにした（旧 lint と同じ判定・gem は足さない）。gli・ostruct・actionpack が lock から消えた
-- #4880（`dic.json` を related 形式へ・5.46.0 から送った）。本番で引くのは gomander だけ。読む側の削除は注意書きを出した版の次にする
-- #4734（HEIF を戻す）。FreeBSD は quarterly の pkg に `libheif` 1.23.6 が来ている（ports のビルドは要らない）。⚠ `pkg update` していないホストは古いカタログで 1.22.2_3 に見える。凍結（11/1〜11/4）の後に上げる。vulcan は Ubuntu の 1.21.2-3ubuntu0.6 で、版の条件を満たさない
-- #4898（ginseng-\* 由来の上書きの見直し・size:M・2026-11-07 起票）。上流に入っている写し（`MisskeyService#oauth_server_metadata`）と、gem の決め打ちで写すしかなかった `Redis#initialize` を消し、Redis のロックの道具・JSON の `get` / `set`・Postgres の接続まわりを返すか決める。規約側のたたき台は pooza/ginseng-style#147
-- #4896（ginseng-core 6.0.0 への追随・破壊的変更あり）。2026-11-08 に載せた（ユーザー判断）。ginseng-style v1.1.15・postgres v2.0.3 も一緒に上げる。#4898 と同じ面を触るので続けて進める
-- #4899（ginseng-core 7.0.0 / ginseng-fediverse 8.0.0 への追随・破壊的変更あり）。2026-11-10 に載せた（ユーザー判断）。core 7.0.0 は 6.0.0 を含むので #4896 とまとめて上げる。
-  ⚠ fediverse 8.0.0 は `Mulukhiya::Listener` に `headers: @sns.streaming_headers` を足さないと Misskey が黙って匿名で繋がる。上げたら認証の要るチャンネルのイベントが届くことを確かめる
-- #4897（Apple Music の MV の URL `/music-video/` が短縮されない）。2026-11-08 に載せた（ユーザー判断。5.46.0 は Mastodon 5.0 対応の回なので混ぜない）
-- on-hold のまま: #3877（本文が無く設計から）/ #4301（capsicum#344 が open）/ #4298・#3157（相手側待ち）/ #4893（Mastodon 5.0 の用語の ja 訳待ち・2026-11-06 に on-hold へ）/ #4832・#4873（報告待ち）/ #4846（総まとめ）
-
-### リリース前レビュー（5 観点）の結果（2026-11-17）
-
-対象は `v5.46.1..develop`（72 コミット・docs を除き 66 ファイル・+1542 / −228）。**赤 0・黄 6・緑 8**（重なりをまとめた数）。lint は全通過。モデルは 5 観点とも Opus。
-
-- **掃除 PR で直す**（ユーザー判断・ステージング検証の前）:
-  - 黄 Y1: 別々のハンドラを続けて切り替えると片方の設定が消える（`UserConfigStorage#update` が読む → まとめる → 書くの 3 段）。画面で、書き込み中はどのチェックも押せなくした
-  - 黄 Y2: 切り替えのたびに同期の `SAVE`。定期の BGSAVE と重なると、書けているのに 500 になり、チェックが戻る。`BGSAVE SCHEDULE` にし、失敗しても要求は失敗させない
-  - 黄 Y3: `GET /handler/list` に、このサーバーでは動かないハンドラ（Spotify 未設定・リアクションの無いサーバーなど）と通知（`alert`）のハンドラが並んでいた。利用者のトークンで作ったハンドラの `disable?` で外す（利用者が自分で止めたものは見せる）
-  - 黄 Y4: Akkoma の自分の投稿の一覧が、上流の障害で 200 の空になっていた。飛ばすのは消された投稿（404・410）だけにした
-  - 黄 Y5: HEIF を開けたか閉じたかが残らない。起動時に版・ローダ・答えを info で 1 回残す
-  - 緑: `PleromaListener` のコメント（クエリで渡る → 実際は `Sec-WebSocket-Protocol`）・`PleromaService#streaming_protocols` のテスト・libheif は soname を先に引く・`docs/api.md` の `/media` と `/handler/list` に Akkoma と除外の説明・`visibleUserIds` を設定から引く・アルバムの中の曲の短縮で `uo=4` を落とす
-- **Issue**: 黄 Y6（Akkoma のメディアカタログで項目ごとに Redis の接続を作り直す・同期取得・空のメタデータが 100 日）→ #4920（5.48.0・引き金は Akkoma の本番投入）
-- **記録のみ**:
-  - 緑: ハンドラの一覧が読めない（設定の破損）とき `POST /handler/config` は 404 として黙る。利用者の入力が長さの制限なしに例外のメッセージへ入る
-  - 緑: ginseng-core 7 は、プロセスの身元を確かめられないと stop が止まり、古い版が動き続ける。リリース手順で health の version を確かめているので見逃さない
-
 ## セッション同期の記録
+
+### 2026-12-12 セッション同期の記録
+
+**本番には触っていない。**chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-11）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`c70d09d9`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock・CI 緑）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4963〜#4970）に行コメントなし・PR 本体の申し送りもなし
+- **Issue**: open 8（#4971・#4953 と on-hold 6）。変動なし
+- **ginseng-\* のピン**: **新しく ginseng-core v7.2.0 → v7.2.1**（12-11・pooza/ginseng-core#779: `Ginseng::URI.scan` が読めない候補 1 つで全体を例外にしていたのを、飛ばすように）。本文の URL の扱いに当たる。同日 PR #4973 で取り込んだ。fediverse v9.0.0 → v10.0.1 は③見送りのまま
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントも 12-05 のメンテナンス告知が最新（既読）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
+- **辞書台帳**（pooza/chubo2 `af443fb`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。gomander の `v2/fairy.json` が 🟡 間欠 1/144、vulcan / zugoga の delmulin `common.json` が 🟡 → 🟢、`singer.json` が 51 → 56 語
+- **chubo2**: 未取り込み 1 コミット（gomander の mastodon-puma の monit 上限を 2560MB へ）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-12 時点）。12-11 から新しい発生なし
+
+### 2026-12-11 セッション同期の記録
+
+**本番には触っていない。**辞書台帳の生成と chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`bab2ab74`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4959〜#4970）に行コメントなし
+- **Issue**: open 8（#4971・#4953 と on-hold 6）。on-hold 以外でマイルストーンの無いものは無い
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1（③見送りのまま）
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントの取得は空の応答（`JSON::ParserError`・11-17 と同じ一過性と見ている）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
+- **chubo2**: ローカルが 8 コミット遅れ（leech・writersBASE の作業）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-11 時点）。-1X が count 455（+1）＝ 12-08 のきゅあすきーの null byte。コメントを書いた
+- **harness の upstream**: ✅ **Mastodon v5.0.1（12-10）を実走して緑・`verified` を v5.0.1 へ昇格した**（ユーザー依頼・pooza/mastodon はマージ中）。develop `bab2ab74`・`controller=mastodon url=http://localhost:3000` 2066 tests / **0 failures / 0 errors** / 189 omissions。詳細は台帳。Misskey は 2026.12.0-beta.1 まで・Akkoma は v3.20.1
+
+### 2026-12-09 セッション同期の記録
+
+**本番には触っていない**（ログの読み取りのため zugoga・vulcan へ SSH したのみ）。chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`6f9111c1`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4966（webmock 4.1.0）で、CI はどちらも緑。Dependabot アラート **0 件**
+- **Codex**: 直近 5 マージ（#4960〜#4965）に行コメントなし
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1（③見送りのまま）。ginseng-style は SHA 固定のため `127c2854` → v1.1.16 と出る
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントに 12-05「12-07 2:00〜8:00 のメンテナンス」（API の変更ではない）
+- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953・pooza/cure-api#389 は動きなし
+- **chubo2**: 未取り込み 2 コミット（Node.js の更新・#326 / #327）。open 15 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は -3B の 1 件**（2026-12-09 時点）。shallu の AnnouncementWorker が 12-05 07:23 JST に自サーバへの接続を拒否された（土曜朝の一斉更新の窓・-3A / -39 / -2Q と同時刻）。一過性としてコメントを書いた
+- **harness の upstream**: 新しい stable なし（Mastodon v5.0.0・Misskey は 2026.12.0-beta.1・Akkoma v3.20.1）。`last_checked` を更新
+- **利用者からの報告**（https://misskey.delmulin.com/notes/aujg1rb6ah ）: デルムリン丼で画像付きの投稿に「削除してタグつけ」を行うと、投稿し直しが 422 になり投稿が消えたままになる → #4968・ホットフィックス 5.50.2（PR #4969）。Mastodon の後処理（`RemovalWorker`）が画像を外す前に投稿し直していた。5.0 の仕様変更ではない
+
+### 2026-12-05 セッション同期の記録
+
+**本番には触っていない**（辞書台帳の生成で本番 4 台へ SSH した読み取りのみ）。chubo2 の Issue 棚卸し（11-26）・harness の upstream（`last_checked` 12-03）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`657c419f`）。open PR なし。Dependabot アラート **0 件**
+- **Codex**: 直近 5 マージ（#4959〜#4964）に行コメントなし（要約のみ）
+- **Issue**: open 8
+- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1 だけ（③見送りのまま）
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントの新しい投稿なし
+- **タグ辞書の後継**（§6-5）: `tags` 2408・`pron` 2409・`dic` 2890 でいずれも基準どおり 🟢。残りは手順 7（`dic.json` の扱い）と 9（片づけ）。手順 10 は makoto2 の番。#4953・pooza/cure-api#389 とも 11-29 から動きなし
+- **chubo2**: 未取り込みのコミットなし。open 14 件
+- **辞書台帳**（pooza/chubo2 `fc2ed4f`）: 新しい 🔴 なし。🟡 は delmulin の `common.json` が vulcan 2/143・zugoga 1/143 の間欠
+- **Sentry**: unresolved **21 件**・**コメント 0 は 0 件**（2026-12-05 時点）。12-03 の同期以降に新しい発生なし
 
 ### 2026-12-03 セッション同期の記録
 
@@ -2207,7 +2209,7 @@ Issue #4233 の APIController 段階的リファクタは「1〜2 マイルス�
   **最初の一歩は dev29 へのモロヘイヤの設置**（pooza/chubo2#164 の残り）
 - ~~**CT が先。**~~ 検証環境が無いまま足すと、3 系統目が「走っていないのに緑」になり #4503 で潰した状態が復活する（→ 上のとおり解消）
 
-ここに無い版（5.37.x 以前）のリリースノートは [release-history.md](archive/release-history.md) を参照。
+ここに無い版（5.47.x 以前）のリリースノートは [release-history.md](archive/release-history.md) を参照。
 
 ## セッション開始時の同期手順
 
