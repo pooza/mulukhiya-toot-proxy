@@ -42,10 +42,10 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-fediverse.git
-  revision: 1fb69124a62cff6a57afaa088a34c1687330f927
-  tag: v9.0.0
+  revision: 293c8ba5f5b04914f30da68fe2070f2da513f1e5
+  tag: v10.0.2
   specs:
-    ginseng-fediverse (9.0.0)
+    ginseng-fediverse (10.0.2)
       ginseng-core (>= 2.1.0)
 
 GIT
