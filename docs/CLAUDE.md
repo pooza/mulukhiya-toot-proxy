@@ -193,9 +193,13 @@ git diff Gemfile.lock
 # 5. 問題なければコミット
 ```
 
-## 開発中: 次の版（マイルストーン未作成）
+## 開発中: 5.52.0
 
-5.51.0 のリリース時点で、on-hold 以外の open Issue は 0 件。次のマイルストーンは、着手するときに作って版を上げる。
+**5.52.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-12-14 に新設・`config/application.yaml` の版は同日 `f387f9d2` で 5.52.0 へ）:
+
+- #4976（ginseng-\* を最新へ）: 同期でピンが 5 本ずれていた。新しいマイルストーンの着手前なので、まとめて取り込む（ユーザー判断）。core v7.3.0・fediverse v10.0.2・piefed v0.8.0・web v5.0.0・style v1.1.16（rubocop 1.93）。gem ごとにコミットを分けた
+  - ⚠ 挙動が変わる: Misskey で末尾に全角「＃」のタグだけの行がある投稿を「タグを付け直す」と、その語がタグになる（fediverse v10.0.1）。`/piefed/communities` で PieFed の障害が 403 → 502（piefed v0.8.0）
+  - fediverse v10.0.0 の `upload_remote_resource` の受信上限は、こちらが丸ごと上書きしているので届かない。web v5.0.0 の `Ginseng::Web::PublicHost` は使っていない（`Ginseng::PublicHost` を直に使う）
 
 ## リリース済み: 5.51.0（2026-12-12）
 
