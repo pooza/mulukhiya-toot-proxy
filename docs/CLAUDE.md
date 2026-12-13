@@ -341,6 +341,20 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-14 セッション同期の記録
+
+**本番には触っていない。**chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`3f315b0c`）。open PR は次の版用の #4975（ドラフト・マイルストーンなし）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4967〜#4974）に行コメントなし・PR 本体の申し送りもなし
+- **Issue**: open 6（すべて on-hold）。変動なし
+- **ginseng-\* のピン**: 新しく 4 本ずれた。core v7.2.1 → v7.3.0（`CommandLine#exec` の出力上限 `max_bytes:`・cacert.pem）、piefed v0.7.0 → v0.8.0（`fix!`: login の失敗を種類で分ける・clip のタイトルと userinfo）、web v4.0.0 → v5.0.0（`refactor!`: `PublicHost` を ginseng-core の別名に）、style → v1.1.16（rubocop 1.93）。fediverse は v10.0.2 に `NoteParser#uris` の修正（pooza/ginseng-fediverse#346）が入ったが、こちらは v9.0.0 のまま（③見送り）。取り込みの判断はユーザーに残した
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントも 12-05 のメンテナンス告知が最新（既読）
+- **辞書台帳**（pooza/chubo2 `1083173`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。gomander の `v2/fairy.json` は 🟡 → 🟢
+- **chubo2**: 未取り込み 3 コミット（dev29 の Akkoma v3.20.3・kues の再起動タイマー・dns-drift）。open 13 件
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-14 時点）。12-12 から新しい発生なし
+- **harness の upstream**: ✅ **Misskey 2026.12.0 と Akkoma v3.20.3 を実走して緑・`verified` を昇格した**（ユーザー依頼）。develop `3f315b0c`。Misskey 2068 tests / 0 failures / 0 errors / 173 omissions、Pleroma（dev29）2068 tests / 0 failures / 0 errors / 180 omissions。chubo2 の harness は `2fcba45`。Akkoma は「新版は報告だけ・検証は急かさない」のまま（ユーザー確認）
+
 ### 2026-12-12 セッション同期の記録
 
 **本番には触っていない。**chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-11）はスキップ。
