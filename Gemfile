@@ -68,7 +68,7 @@ group :development do
   # RuboCop 設定の正本。本体と minitest/performance/rake プラグインもこの gem が抱える。
   # ⚠⚠ タグではなく SHA で固定する（pooza/ginseng-style#75）。タグは付け替えられる。
   gem 'ginseng-style', github: 'pooza/ginseng-style',
-    ref: '127c2854e76811eeec41e21c7bf262b4a527d2b7', require: false # v1.1.15
+    ref: '19506d0db19443974867f03849b6be1fcadf9c9e', require: false # v1.1.16
   gem 'rack-test'
   gem 'ricecream'
   # ⚠ rubocop-sequel はモロヘイヤ固有のプラグインなので、正本ではなくここに置く。
