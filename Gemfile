@@ -9,7 +9,7 @@ gem 'ginseng-fediverse', github: 'pooza/ginseng-fediverse', tag: 'v10.0.2',
 gem 'ginseng-piefed', github: 'pooza/ginseng-piefed', tag: 'v0.8.0', require: 'ginseng/piefed'
 gem 'ginseng-postgres', github: 'pooza/ginseng-postgres', tag: 'v2.0.3'
 gem 'ginseng-redis', github: 'pooza/ginseng-redis', tag: 'v2.1.5', require: 'ginseng/redis'
-gem 'ginseng-web', github: 'pooza/ginseng-web', tag: 'v4.0.0', require: 'ginseng/web'
+gem 'ginseng-web', github: 'pooza/ginseng-web', tag: 'v5.0.0', require: 'ginseng/web'
 gem 'ginseng-youtube', github: 'pooza/ginseng-youtube', tag: 'v4.0.1', require: 'ginseng/you_tube'
 gem 'icalendar'
 # ⚠⚠ **推移依存だが上限をこちらで持つ (#4699)。**`json` を要求している gem は

@@ -86,14 +86,12 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-web.git
-  revision: 1d3b70c1f091f60f091578c9817ba0ef16843595
-  tag: v4.0.0
+  revision: d0e6495b8ee31a537811b5c11a05e5f35c0cf7a5
+  tag: v5.0.0
   specs:
-    ginseng-web (4.0.0)
-      addressable (>= 2.9.0)
+    ginseng-web (5.0.0)
       erb (>= 6.0.4)
-      ginseng-core (>= 1.23.1)
-      resolv (>= 0.7.2)
+      ginseng-core (>= 7.2.0)
       rss
       sassc
       slim
