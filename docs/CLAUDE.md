@@ -341,6 +341,20 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-18 セッション同期の記録
+
+**本番には触っていない。**
+
+- **ブランチ**: `develop` は `origin/develop`（`a839eebf`・12-15 の Mastodon v5.0.2 の検証）まで早送り。open PR は #4977（#4976・CI 緑・Codex の指摘なし）・#4978（dependabot・dry-validation 1.12.0）・#4975（ドラフト）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4969〜#4974）と open PR に残りの指摘なし・PR 本体の申し送りもなし
+- **Issue**: open 7（#4976 のほかは on-hold）。変動なし
+- **ginseng-\* のピン**: #4976 のブランチでずれなし
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントも 12-05 が最新（既読）
+- **辞書台帳**（pooza/chubo2 `62b56a8`）: **🔴 の新規なし**。件数の変動だけ
+- **chubo2**: 未取り込みなし。open 14 件（新規は pooza/chubo2#332・モロヘイヤと無関係）
+- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-18 時点）。1X が 455 → 456（12-15 のきゅあすきー・既知の null byte）。判断をコメントした
+- **harness の upstream**: ✅ **Mastodon v5.0.3（12-17）を実走して緑・`verified` を昇格した**（ユーザー依頼）。develop `a839eebf` で 2068 tests / 0 failures / 0 errors / 189 omissions。Misskey は 2026.12.1 の alpha まで・Akkoma は v3.20.3 のままで verified と同じ
+
 ### 2026-12-14 セッション同期の記録
 
 **本番には触っていない。**chubo2 の Issue 棚卸し（11-26）はスキップ。

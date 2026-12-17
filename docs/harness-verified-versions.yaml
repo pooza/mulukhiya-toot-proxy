@@ -19,8 +19,8 @@
 # 運用方針の詳細は MEMORY の feedback_upstream-release-harness-verification 参照。
 
 mastodon:
-  verified: v5.0.2
-  verified_at: '2026-12-15'
+  verified: v5.0.3
+  verified_at: '2026-12-18'
 
 misskey:
   verified: 2026.12.0
@@ -32,7 +32,16 @@ pleroma:
   verified_at: '2026-12-14'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-12-15'
+last_checked: '2026-12-18'
+
+# 2026-12-18 Mastodon v5.0.3（stable・2026-12-17T16:09Z）の実走（ユーザー依頼）:
+#   - 中身はセキュリティ修正 3 件（FEP-8b32 EdDSA の証明の迂回・LDAP/PAM 認証での WebAuthn の迂回・canonical email block のドメイン正規化）と画面の修正。
+#     アセットの再コンパイルのみ要。API の変更は見当たらない。同日に 4.7.10 / 4.6.16 / 4.5.26 / 4.4.33 も出ている。
+#   - harness は update-version.sh で v5.0.3 に揃え、reset.sh で作り直した。`/api/v1/instance` で version=5.0.3 を確認。
+#   - develop `a839eebf` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` 0 本（`env -i` の `bash -c`）。
+#   - **2068 tests / 4395 assertions / 0 failures / 0 errors / 189 omissions**（v5.0.2 と同数）。
+#     `DB 接続に失敗したためスキップ: … user "u"` の 1 行は既知（TestHarnessTest の偽 DSN）。
+#   - Misskey は 2026.12.0・Akkoma は v3.20.3 が最新のまま（verified と同じ）。
 
 # 2026-12-15 Mastodon v5.0.2（stable・2026-12-14T17:27Z）の実走（ユーザー依頼・本番は適用済み）:
 #   - 中身は検索インデックス取り込みの DoS 修正（#42329 / #42332）・依存の更新・FEP-521a 鍵の `revoked` / `expires` 対応・画面の修正。
