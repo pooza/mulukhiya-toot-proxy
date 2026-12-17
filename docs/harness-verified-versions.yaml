@@ -19,20 +19,50 @@
 # 運用方針の詳細は MEMORY の feedback_upstream-release-harness-verification 参照。
 
 mastodon:
-  verified: v5.0.1
-  verified_at: '2026-12-11'
+  verified: v5.0.3
+  verified_at: '2026-12-18'
 
 misskey:
-  verified: 2026.11.1
-  verified_at: '2026-11-26'
+  verified: 2026.12.0
+  verified_at: '2026-12-14'
 
 # Akkoma は chubo2 の harness ではなくステージングの dev29 で検証する（#4857）。
 pleroma:
-  verified: v3.20.1
-  verified_at: '2026-10-31'
+  verified: v3.20.3
+  verified_at: '2026-12-14'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-12-11'
+last_checked: '2026-12-18'
+
+# 2026-12-18 Mastodon v5.0.3（stable・2026-12-17T16:09Z）の実走（ユーザー依頼）:
+#   - 中身はセキュリティ修正 3 件（FEP-8b32 EdDSA の証明の迂回・LDAP/PAM 認証での WebAuthn の迂回・canonical email block のドメイン正規化）と画面の修正。
+#     アセットの再コンパイルのみ要。API の変更は見当たらない。同日に 4.7.10 / 4.6.16 / 4.5.26 / 4.4.33 も出ている。
+#   - harness は update-version.sh で v5.0.3 に揃え、reset.sh で作り直した。`/api/v1/instance` で version=5.0.3 を確認。
+#   - develop `a839eebf` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` 0 本（`env -i` の `bash -c`）。
+#   - **2068 tests / 4395 assertions / 0 failures / 0 errors / 189 omissions**（v5.0.2 と同数）。
+#     `DB 接続に失敗したためスキップ: … user "u"` の 1 行は既知（TestHarnessTest の偽 DSN）。
+#   - Misskey は 2026.12.0・Akkoma は v3.20.3 が最新のまま（verified と同じ）。
+
+# 2026-12-15 Mastodon v5.0.2（stable・2026-12-14T17:27Z）の実走（ユーザー依頼・本番は適用済み）:
+#   - 中身は検索インデックス取り込みの DoS 修正（#42329 / #42332）・依存の更新・FEP-521a 鍵の `revoked` / `expires` 対応・画面の修正。
+#     依存は v5.0.0 から変わらず（アセットの再コンパイルのみ要）。API の変更は見当たらない。
+#   - harness は update-version.sh で `.env` / `.env.example` / `compose.yml` を v5.0.2 に揃え、reset.sh で作り直した。
+#     `/api/v1/instance` で version=5.0.2 を確認。
+#   - develop `f387f9d2` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` 0 本（`env -i` の `bash -c`）。
+#   - **2068 tests / 4395 assertions / 0 failures / 0 errors / 189 omissions**（v5.0.1 と omission 同数）。
+#     `DB 接続に失敗したためスキップ: … user "u"` の 1 行は既知（TestHarnessTest の偽 DSN）。
+
+# 2026-12-14 Misskey 2026.12.0（stable・12-12）と Akkoma v3.20.3（12-12）の実走（ユーザー依頼）:
+#   - Mastodon は v5.0.1 が最新のまま（verified と同じ）。
+#   - Misskey 2026.12.0 の中身は ioredis v6（RESP2 のまま）・依存の更新・パフォーマンス・セキュリティ修正・画面の修正。
+#     API の変更は見当たらない。harness は update-version.sh → reset.sh で作り直し、`/api/meta` で version=2026.12.0 を確認。
+#     develop `3f315b0c` で `TestHarness: controller=misskey url=http://localhost:3001`・`MASTODON_*` / `PLEROMA_*` 0 本。
+#     **2068 tests / 4387 assertions / 0 failures / 0 errors / 173 omissions**（2026.11.1 と omission 同数）。
+#   - Akkoma v3.20.3 はセキュリティ修正版。dev29 は 12-14 朝に chubo2 のセッションで上げ済み（nodeinfo の版は
+#     `3.20.1-0-g5f851fa` と出るが、コミット `5f851fa` が v3.20.3 のタグと一致＝上流が mix.exs を据え置いている）。
+#     develop `3f315b0c` で `TestHarness: controller=pleroma url=https://st.akkoma.b-shock.org`。
+#     **2068 tests / 4613 assertions / 0 failures / 0 errors / 180 omissions**（5.51.0 のゲートと同数）。
+#     Akkoma は「新版は報告だけ・検証は急かさない」の扱いのまま（ユーザー確認 12-14）。今回は dev29 が上がっていたので回した。
 
 # 2026-12-11 Mastodon v5.0.1（stable・2026-12-10T16:15Z）の実走（ユーザー依頼）:
 #   - 同時に v4.7.8 / v4.6.14 / v4.5.24 / v4.4.31 も出たが、本番は 5.0 なので検証しない。
