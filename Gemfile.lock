@@ -8,10 +8,10 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-core.git
-  revision: 9c90cc3b56412830467ed811b70f51ccfbc3b458
-  tag: v7.2.1
+  revision: 0c40fe6b54027db5684aa117909555201c3806fd
+  tag: v7.3.0
   specs:
-    ginseng-core (7.2.1)
+    ginseng-core (7.3.0)
       activesupport (>= 8.1.2.1)
       addressable (>= 2.10.0)
       cgi (>= 0.4.2)
@@ -42,18 +42,18 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-fediverse.git
-  revision: 1fb69124a62cff6a57afaa088a34c1687330f927
-  tag: v9.0.0
+  revision: 293c8ba5f5b04914f30da68fe2070f2da513f1e5
+  tag: v10.0.2
   specs:
-    ginseng-fediverse (9.0.0)
+    ginseng-fediverse (10.0.2)
       ginseng-core (>= 2.1.0)
 
 GIT
   remote: https://github.com/pooza/ginseng-piefed.git
-  revision: 041eda1bf8bb926b74d38b50ccb0234a6c27d327
-  tag: v0.7.0
+  revision: 029c125e5c4b99ae68fb9756920eadb935c683ab
+  tag: v0.8.0
   specs:
-    ginseng-piefed (0.7.0)
+    ginseng-piefed (0.8.0)
       ginseng-core (>= 2.0.0)
 
 GIT
@@ -75,25 +75,23 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-style.git
-  revision: 127c2854e76811eeec41e21c7bf262b4a527d2b7
-  ref: 127c2854e76811eeec41e21c7bf262b4a527d2b7
+  revision: 19506d0db19443974867f03849b6be1fcadf9c9e
+  ref: 19506d0db19443974867f03849b6be1fcadf9c9e
   specs:
-    ginseng-style (1.1.15)
-      rubocop (~> 1.92.0)
+    ginseng-style (1.1.16)
+      rubocop (~> 1.93.0)
       rubocop-minitest (~> 0.41.0)
       rubocop-performance (~> 1.27.0)
       rubocop-rake (~> 0.7.1)
 
 GIT
   remote: https://github.com/pooza/ginseng-web.git
-  revision: 1d3b70c1f091f60f091578c9817ba0ef16843595
-  tag: v4.0.0
+  revision: d0e6495b8ee31a537811b5c11a05e5f35c0cf7a5
+  tag: v5.0.0
   specs:
-    ginseng-web (4.0.0)
-      addressable (>= 2.9.0)
+    ginseng-web (5.0.0)
       erb (>= 6.0.4)
-      ginseng-core (>= 1.23.1)
-      resolv (>= 0.7.2)
+      ginseng-core (>= 7.2.0)
       rss
       sassc
       slim
@@ -374,7 +372,7 @@ GEM
     ricecream (0.2.1)
     rss (0.3.4)
       rexml
-    rubocop (1.92.3)
+    rubocop (1.93.0)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
@@ -382,7 +380,7 @@ GEM
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
       regexp_parser (>= 2.11.3, < 3.0)
-      rubocop-ast (>= 1.49.0, < 2.0)
+      rubocop-ast (>= 1.54.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
     rubocop-ast (1.54.0)
