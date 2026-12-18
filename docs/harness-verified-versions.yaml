@@ -19,8 +19,8 @@
 # 運用方針の詳細は MEMORY の feedback_upstream-release-harness-verification 参照。
 
 mastodon:
-  verified: v5.0.3
-  verified_at: '2026-12-18'
+  verified: v5.0.4
+  verified_at: '2026-12-19'
 
 misskey:
   verified: 2026.12.0
@@ -32,7 +32,14 @@ pleroma:
   verified_at: '2026-12-14'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-12-18'
+last_checked: '2026-12-19'
+
+# 2026-12-19 Mastodon v5.0.4（stable・2026-12-18T13:38Z）の実走（ユーザー依頼）:
+#   - 中身は公式コンテナの Node.js を 26.15.1 へ（JSON.parse の重大な脆弱性）と画面の修正 4 件。依存は v5.0.0 から変わらず。
+#     ⚠ コンテナを使わず Node.js 26 を直に使う環境は、Mastodon とは別に Node.js を上げる必要がある。API の変更は見当たらない。
+#   - harness は update-version.sh で v5.0.4 に揃え、reset.sh で作り直した。`/api/v1/instance` で version=5.0.4 を確認。
+#   - develop `85dbf7f4` で `TestHarness: controller=mastodon url=http://localhost:3000`・`MISSKEY_*` 0 本（`env -i` の `bash -c`）。
+#   - **2068 tests / 4395 assertions / 0 failures / 0 errors / 189 omissions**（v5.0.3 と同数）。
 
 # 2026-12-18 Mastodon v5.0.3（stable・2026-12-17T16:09Z）の実走（ユーザー依頼）:
 #   - 中身はセキュリティ修正 3 件（FEP-8b32 EdDSA の証明の迂回・LDAP/PAM 認証での WebAuthn の迂回・canonical email block のドメイン正規化）と画面の修正。
