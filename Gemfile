@@ -2,7 +2,7 @@ source 'https://rubygems.org'
 ruby '>= 4.0.2', '< 5.0'
 gem 'concurrent-ruby'
 gem 'dry-validation'
-gem 'faye-websocket', github: 'pooza/faye-websocket-ruby'
+gem 'faye-websocket', '>= 0.13.1'
 gem 'ginseng-core', github: 'pooza/ginseng-core', tag: 'v7.5.1', require: 'ginseng'
 gem 'ginseng-fediverse', github: 'pooza/ginseng-fediverse', tag: 'v10.0.5',
   require: 'ginseng/fediverse'

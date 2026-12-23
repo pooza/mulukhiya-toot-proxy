@@ -36,9 +36,14 @@ module Mulukhiya
 
     def initialize
       super
-      client.send(type: 'connect', body: {channel: 'main', id: 'main'})
-      client.send(type: 'connect', body: {channel: 'homeTimeline', id: 'home'})
-      client.send(type: 'connect', body: {channel: 'localTimeline', id: 'local'})
+      connect_channel('main', 'main')
+      connect_channel('homeTimeline', 'home')
+      connect_channel('localTimeline', 'local')
+    end
+
+    # ⚠ `Faye::WebSocket::Client#send` は Hash を渡すと何も送らずに `false` を返す。JSON にしてから渡す（#4976）。
+    def connect_channel(channel, id)
+      client.send({type: 'connect', body: {channel:, id:}}.to_json)
     end
   end
 end

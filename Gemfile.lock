@@ -1,12 +1,4 @@
 GIT
-  remote: https://github.com/pooza/faye-websocket-ruby.git
-  revision: c56dc67819acdc38236e274a50ba278e223c65c9
-  specs:
-    faye-websocket (0.12.0)
-      eventmachine (>= 0.12.0)
-      websocket-driver (>= 0.8.0)
-
-GIT
   remote: https://github.com/pooza/ginseng-core.git
   revision: 5cf50aa0b78bbfa0d252f4feff5c037267336a2b
   tag: v7.5.1
@@ -223,6 +215,9 @@ GEM
       logger
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
+    faye-websocket (0.13.1)
+      eventmachine (>= 0.12.0)
+      websocket-driver (>= 0.9.0)
     ffi (1.17.4)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-arm64-darwin)
@@ -494,7 +489,7 @@ DEPENDENCIES
   concurrent-ruby
   dry-validation
   erb_lint
-  faye-websocket!
+  faye-websocket (>= 0.13.1)
   ginseng-core!
   ginseng-fediverse!
   ginseng-piefed!

@@ -202,7 +202,7 @@ git diff Gemfile.lock
   - fediverse v10.0.0 の `upload_remote_resource` の受信上限は、こちらが丸ごと上書きしているので届かない。web v5.0.0 の `Ginseng::Web::PublicHost` は使っていない（`Ginseng::PublicHost` を直に使う）
   - 2026-12-24 に 4 本を足した（ユーザー判断）: core v7.5.1・fediverse v10.0.5・piefed v0.9.0・redis v3.0.0。core は、ログに URI や設定のオブジェクトを渡すと資格情報が平文で出る不具合の修正（こちらの呼び出しに該当は見当たらない）
   - ⚠ 挙動が変わる: 確認できない投稿（消えた投稿の 404 を含む）の PieFed クリップは、例外でなく「not public」のログ 1 行で終わる（再試行も Sentry も無い・piefed v0.9.0）。Redis の `OOM`・`MISCONF`・`WRONGTYPE` などは、再送せずにすぐ例外になる（redis v3.0.0）
-  - 同じ日の bundler-audit に出た omniauth（2.4.3）と crass（1.0.10）も上げた。faye-websocket（GHSA-477m-5qf8-pjv6）は `pooza/faye-websocket-ruby` のフォークを引いているので、フォークへ上流の 0.13.1 を取り込むまで `rake lint` が赤のまま
+  - 同じ日の bundler-audit に出た omniauth（2.4.3）と crass（1.0.10）も上げた。faye-websocket は `pooza/faye-websocket-ruby` のフォークをやめて本家の 0.13.1 へ戻した（GHSA-477m-5qf8-pjv6・証明書の確認の前にトークンの入ったヘッダーを送る）。フォークで足していたのは Hash を送れる `send`・証明書まわりのログ・IPv6 アドレスの URL。⚠ 本家の `send` は Hash だと何も送らずに `false` を返す＝`MisskeyListener` は JSON にして渡す
 
 ## リリース済み: 5.51.0（2026-12-12）
 
