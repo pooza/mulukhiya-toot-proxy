@@ -8,10 +8,10 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-core.git
-  revision: 0c40fe6b54027db5684aa117909555201c3806fd
-  tag: v7.3.0
+  revision: 5cf50aa0b78bbfa0d252f4feff5c037267336a2b
+  tag: v7.5.1
   specs:
-    ginseng-core (7.3.0)
+    ginseng-core (7.5.1)
       activesupport (>= 8.1.2.1)
       addressable (>= 2.10.0)
       cgi (>= 0.4.2)
