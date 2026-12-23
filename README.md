@@ -11,7 +11,7 @@
 - [Misskey](https://github.com/syuilo/misskey)
 - [Akkoma](https://akkoma.dev/AkkomaGang/akkoma)（5.43.0以降。主な機能がそろうのは5.50.0以降）
 
-Akkomaでは、注目のタグとアバターデコレーションには対応していない。Akkoma以外のPleroma系サーバーでは動作を確認していない。詳細は[docs/pleroma.md](docs/pleroma.md)を参照。
+開発元の本番サーバーでは使っていないが、リリースごとに検証環境のAkkomaで動作を確認している。注目のタグとアバターデコレーションには対応していない。Akkoma以外のPleroma系サーバーでは動作を確認していない。詳細は[docs/pleroma.md](docs/pleroma.md)を参照。
 
 ## ブランチ
 
@@ -39,11 +39,11 @@ git fetch origin
 git branch -u origin/main main
 ```
 
-5.xへの移行には追加の設定変更が必要。[アップグレードガイド](docs/upgrade-guide-5.0.md)を参照。
+5.xへの移行には追加の設定変更が必要。[アップグレードガイド](https://github.com/pooza/mulukhiya-toot-proxy/wiki/4.x-%E2%86%92-5.0-%E3%82%A2%E3%83%83%E3%83%97%E3%82%B0%E3%83%AC%E3%83%BC%E3%83%89%E3%82%AC%E3%82%A4%E3%83%89)を参照。
 
 ## 導入前提
 
-- Ruby >= 4.0.1
+- Ruby >= 4.0.2
 - PostgreSQL（SNS側のDB参照用）
 - Redis 7+
 - nginx（リバースプロキシ）
