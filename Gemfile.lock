@@ -67,10 +67,10 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-redis.git
-  revision: 0cc06256899cf89eebf3770810da420b612c7355
-  tag: v2.1.5
+  revision: 51804c4ea7f6d0f8bb5c4656ba487b7f2f100deb
+  tag: v3.0.0
   specs:
-    ginseng-redis (2.1.5)
+    ginseng-redis (3.0.0)
       redis-client
 
 GIT
