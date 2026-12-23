@@ -512,6 +512,7 @@ Issue #4233 の APIController 段階的リファクタは「1〜2 マイルス�
 
 - [Wiki](https://github.com/pooza/mulukhiya-toot-proxy/wiki) — ユーザー向けドキュメントの正本（5.0対応済み）
 - [api.md](api.md) — API リファレンス（capsicum 等クライアント向け）
+- [api-program.md](api-program.md) — 同上のうち、NowPlaying・Webhook・番組情報・Annict（2026-12-24 に分けた）
 - [release-notes-template.md](release-notes-template.md) — `gh release create` 用のリリースノート定型フォーマット
 - [tomato-shrieker-integration.md](tomato-shrieker-integration.md) — tomato-shrieker との連携仕様
 - [ginseng-config-internals.md](ginseng-config-internals.md) — Ginseng::Config 内部構造
@@ -852,7 +853,7 @@ MastodonとMisskeyのソースコードがローカルに並列配置される�
 
 - Issue相互参照: `pooza/capsicum#XXXX`
 - API仕様: [docs/api.md](api.md) — capsicumが利用するモロヘイヤ固有エンドポイントのリファレンス
-- API変更時: [docs/api.md](api.md) を更新し、破壊的変更がある場合は capsicum リポジトリに Issue を起票する
+- API変更時: [docs/api.md](api.md)（NowPlaying・Webhook・番組情報・Annict は [docs/api-program.md](api-program.md)）を更新し、破壊的変更がある場合は capsicum リポジトリに Issue を起票する
 
 ## 開発サーバー・インフラ
 
