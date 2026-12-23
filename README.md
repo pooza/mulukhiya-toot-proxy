@@ -9,6 +9,9 @@
 
 - [Mastodon](https://github.com/tootsuite/mastodon)
 - [Misskey](https://github.com/syuilo/misskey)
+- [Akkoma](https://akkoma.dev/AkkomaGang/akkoma)（5.43.0以降。主な機能がそろうのは5.50.0以降）
+
+Akkomaでは、注目のタグとアバターデコレーションには対応していない。Akkoma以外のPleroma系サーバーでは動作を確認していない。詳細は[docs/pleroma.md](docs/pleroma.md)を参照。
 
 ## ブランチ
 
@@ -143,11 +146,11 @@ sequenceDiagram
 git clone https://github.com/pooza/mulukhiya-toot-proxy.git
 cd mulukhiya-toot-proxy
 bundle install
-cp config/sample/mastodon/local.yaml config/local.yaml  # Misskeyの場合は misskey/
+cp config/sample/mastodon/local.yaml config/local.yaml  # Misskeyの場合は misskey/、Akkomaの場合は pleroma/
 vi config/local.yaml  # SNSのURL、PostgreSQL DSN等を設定
 ```
 
-- nginx設定: `config/sample/{mastodon,misskey}/mulukhiya.nginx`
+- nginx設定: `config/sample/{mastodon,misskey,pleroma}/mulukhiya.nginx`
 - サービス起動スクリプト: `config/sample/{ubuntu,rhel,freebsd}/`
 - 設定の詳細: [config/sample/README.md](config/sample/README.md)
 
@@ -155,7 +158,7 @@ vi config/local.yaml  # SNSのURL、PostgreSQL DSN等を設定
 
 ```text
 app/lib/mulukhiya/
-  controller/     # SNS別コントローラ (Mastodon, Misskey)
+  controller/     # SNS別コントローラ (Mastodon, Misskey, Pleroma系)
   handler/        # 投稿処理ハンドラ
   service/        # SNS APIクライアント
   listener/       # WebSocket/Streamingリスナー
