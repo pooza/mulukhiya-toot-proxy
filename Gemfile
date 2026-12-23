@@ -2,14 +2,14 @@ source 'https://rubygems.org'
 ruby '>= 4.0.2', '< 5.0'
 gem 'concurrent-ruby'
 gem 'dry-validation'
-gem 'faye-websocket', github: 'pooza/faye-websocket-ruby'
-gem 'ginseng-core', github: 'pooza/ginseng-core', tag: 'v7.2.1', require: 'ginseng'
-gem 'ginseng-fediverse', github: 'pooza/ginseng-fediverse', tag: 'v9.0.0',
+gem 'faye-websocket', '>= 0.13.1'
+gem 'ginseng-core', github: 'pooza/ginseng-core', tag: 'v7.5.1', require: 'ginseng'
+gem 'ginseng-fediverse', github: 'pooza/ginseng-fediverse', tag: 'v10.0.5',
   require: 'ginseng/fediverse'
-gem 'ginseng-piefed', github: 'pooza/ginseng-piefed', tag: 'v0.7.0', require: 'ginseng/piefed'
+gem 'ginseng-piefed', github: 'pooza/ginseng-piefed', tag: 'v0.9.0', require: 'ginseng/piefed'
 gem 'ginseng-postgres', github: 'pooza/ginseng-postgres', tag: 'v2.0.3'
-gem 'ginseng-redis', github: 'pooza/ginseng-redis', tag: 'v2.1.5', require: 'ginseng/redis'
-gem 'ginseng-web', github: 'pooza/ginseng-web', tag: 'v4.0.0', require: 'ginseng/web'
+gem 'ginseng-redis', github: 'pooza/ginseng-redis', tag: 'v3.0.0', require: 'ginseng/redis'
+gem 'ginseng-web', github: 'pooza/ginseng-web', tag: 'v5.0.0', require: 'ginseng/web'
 gem 'ginseng-youtube', github: 'pooza/ginseng-youtube', tag: 'v4.0.1', require: 'ginseng/you_tube'
 gem 'icalendar'
 # ⚠⚠ **推移依存だが上限をこちらで持つ (#4699)。**`json` を要求している gem は
@@ -68,7 +68,7 @@ group :development do
   # RuboCop 設定の正本。本体と minitest/performance/rake プラグインもこの gem が抱える。
   # ⚠⚠ タグではなく SHA で固定する（pooza/ginseng-style#75）。タグは付け替えられる。
   gem 'ginseng-style', github: 'pooza/ginseng-style',
-    ref: '127c2854e76811eeec41e21c7bf262b4a527d2b7', require: false # v1.1.15
+    ref: '19506d0db19443974867f03849b6be1fcadf9c9e', require: false # v1.1.16
   gem 'rack-test'
   gem 'ricecream'
   # ⚠ rubocop-sequel はモロヘイヤ固有のプラグインなので、正本ではなくここに置く。
