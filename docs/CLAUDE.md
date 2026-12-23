@@ -341,6 +341,24 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 ## セッション同期の記録
 
+### 2026-12-24 セッション同期の記録
+
+**本番には触っていない。**chubo2 の Issue 棚卸し（11-26）はスキップ。
+
+- **ブランチ**: open PR は #4977（#4976・CI 緑・Codex の指摘なし・未マージ）・#4979（dependabot・dry-validation 1.12.0・json 3.3.1・webmock 5.1.1・CI 緑）・#4975（ドラフト）。#4978 は #4979 に置き換わった。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4969〜#4974）と open PR に残りの指摘なし・PR 本体の申し送りもなし
+- **Issue**: open 8。新規は #4980（X の投稿の投稿者名と本文を公式の oEmbed から取る API・pooza/capsicum#1476 からの依頼・マイルストーン未定）。ほかは #4976 と on-hold 6
+- **ginseng-\* のピン**（#4976 のブランチとの比較）: 新しく 4 本ずれた。取り込みの判断はユーザーに残した
+  - core v7.3.0 → v7.5.1: **security**。`Logger` / `mask` に URI のオブジェクト・URL をキーにした Hash・設定を持つオブジェクトを渡すと、資格情報が平文で出ていた（pooza/ginseng-core#800・#806）。`app` の logger / `e.log` の呼び出しを grep した範囲では、URL は `to_s` 済みか文字列で、該当する渡し方は見当たらない
+  - fediverse v10.0.2 → v10.0.5: 無毒化（`escape_sigils`・`sanitize_status`）の漏れと遅さ。抽出は変わらない
+  - piefed v0.8.0 → v0.9.0（`fix!`）: 公開だと確認できない投稿（404 を含む）の `clip` が例外でなく `nil`。`PiefedClippingWorker` は `nil` を「not public」のログにして終えるので、書き換えは要らない。投稿の URL のクエリを PieFed に出さない修正も入る
+  - redis v2.1.5 → v3.0.0（`fix!`）: 再送を接続系・`LOADING`・`BUSY` に絞る
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントは 12-21 のメンテナンス告知（12-23 02:00〜08:00）と 12-22 の 2027 年冬アニメの更新
+- **辞書台帳**（pooza/chubo2 `e9337f3`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。`series.json` が 67 → 70 語
+- **chubo2**: 1 コミットを取り込んだ。open 18 件。pve の外付け SSD が 12-20 に止まってステージングも固まったが、同日に復旧（pooza/chubo2#333・原因は未確定）。**本番 3 台（shallu → zugoga → gomander）の FreeBSD 15.2 への更新が 12-25 13:00〜**（pooza/chubo2#328）
+- **Sentry**: unresolved **21 件**・**コメント 0 は 0 件**（2026-12-24 時点）。1X が 456 → 461（gomander のカスタムフィード・取得先の 504 と接続の失敗。相手側の間欠）。判断をコメントした
+- **harness の upstream**: 新しい stable なし（Mastodon v5.0.4・Misskey 2026.12.0・Akkoma v3.20.3 で verified と同じ）。Misskey は 2026.12.1 の beta.3（12-21）まで出ている
+
 ### 2026-12-18 セッション同期の記録
 
 **本番には触っていない。**
