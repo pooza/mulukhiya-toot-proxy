@@ -50,10 +50,10 @@ GIT
 
 GIT
   remote: https://github.com/pooza/ginseng-piefed.git
-  revision: 029c125e5c4b99ae68fb9756920eadb935c683ab
-  tag: v0.8.0
+  revision: 93ed22bb786412e4ca7862451f7df12f638b0962
+  tag: v0.9.0
   specs:
-    ginseng-piefed (0.8.0)
+    ginseng-piefed (0.9.0)
       ginseng-core (>= 2.0.0)
 
 GIT
