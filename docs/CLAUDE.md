@@ -203,7 +203,10 @@ git diff Gemfile.lock
   - 2026-12-24 に 4 本を足した（ユーザー判断）: core v7.5.1・fediverse v10.0.5・piefed v0.9.0・redis v3.0.0。core は、ログに URI や設定のオブジェクトを渡すと資格情報が平文で出る不具合の修正（こちらの呼び出しに該当は見当たらない）
   - ⚠ 挙動が変わる: 確認できない投稿（消えた投稿の 404 を含む）の PieFed クリップは、例外でなく「not public」のログ 1 行で終わる（再試行も Sentry も無い・piefed v0.9.0）。Redis の `OOM`・`MISCONF`・`WRONGTYPE` などは、再送せずにすぐ例外になる（redis v3.0.0）
   - 同じ日の bundler-audit に出た omniauth（2.4.3）と crass（1.0.10）も上げた。faye-websocket は `pooza/faye-websocket-ruby` のフォークをやめて本家の 0.13.1 へ戻した（GHSA-477m-5qf8-pjv6・証明書の確認の前にトークンの入ったヘッダーを送る）。フォークで足していたのは Hash を送れる `send`・証明書まわりのログ・IPv6 アドレスの URL。⚠ 本家の `send` は Hash だと何も送らずに `false` を返す＝`MisskeyListener` は JSON にして渡す。フォークは同日にアーカイブした（ユーザー判断。読み取りはできるので 5.51.0 までの `bundle install` は通る）。dev26・dev27・dev29 でイベントの受信を確かめた
-- #4980（X の投稿の投稿者名と本文を、公式の oEmbed から取る API）: pooza/capsicum#1476 からの依頼。使えるかどうかは `GET /mulukhiya/api/about` の `features` で知らせる。未着手
+- #4980（X の投稿の投稿者名と本文を、公式の oEmbed から取る API）: pooza/capsicum#1476 からの依頼。`GET /mulukhiya/api/x/post?url=`（認証必須）を足し、使えるかどうかは `features.x_post` で知らせる
+  - oEmbed は認証不要・流量の制限なし（docs.x.com の oEmbed API の表。2026-12-26 に確認）。モロヘイヤの User-Agent のままで通り、本番 4 台の回線からも 200 だった
+  - ⚠ `/photo/1`・`/i/web/status/` の付いた URL は oEmbed が 404 を返す。ID だけを取り出し、`https://x.com/i/status/<ID>` にそろえて問い合わせる
+  - ⚠ キャッシュの寿命（`/service/x/post/cache/ttl`・12 時間）を延ばさない。X の規約は、消された投稿を持ち続けないよう求めている
 
 ## リリース済み: 5.51.0（2026-12-12）
 

@@ -5,7 +5,7 @@ module Mulukhiya
         ['annict_linked', 'annict_review', 'compose_templates', 'media_catalog',
           'media_update', 'program_editable', 'word_suggest', 'nowplaying_resolver',
           'nowplaying_url_resolver', 'spotify_enabled', 'spotify_linked',
-          'user_handler_config'].to_set,
+          'user_handler_config', 'x_post'].to_set,
         DynamicFeatures::REGISTRY.keys.to_set,
       )
     end
@@ -44,6 +44,11 @@ module Mulukhiya
     # 利用者向けのハンドラーの切り替えはサーバー設定を要さないので、アカウントが無くても true (#4936)。
     def test_user_handler_config_is_always_true
       assert_true(DynamicFeatures.new(sns_double(nil)).to_h['user_handler_config'])
+    end
+
+    # X の投稿の取得もサーバー設定を要さない (#4980)。
+    def test_x_post_is_always_true
+      assert_true(DynamicFeatures.new(sns_double(nil)).to_h['x_post'])
     end
 
     private
