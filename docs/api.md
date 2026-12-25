@@ -489,7 +489,8 @@ URL 正規化、短縮 URL 展開、NowPlaying URL 展開（iTunes/Spotify/YouTu
       "spotify_linked": false,
       "user_handler_config": true,
       "webhook": true,
-      "word_suggest": true
+      "word_suggest": true,
+      "x_post": true
     },
     "handlers": ["amazon_image", "default_tag", "itunes_music_nowplaying", "..."],
     "admin_role_ids": ["3"],
@@ -1418,6 +1419,7 @@ SNS のプレビューカードが「X」という題名だけになる。その
 ```
 
 - 取れなかったとき（削除済み・非公開・X の障害・時間切れ）は `{ "url": null }`（404 ではなく 200）
+- 混んでいて取りに行かなかったときは `{ "url": null, "retryable": true }`。X へ同時に取りに行くのは 2 件まで（サーバーのプロセスごと）で、超えた分は待たせずにこれを返す。⚠ この結果はキャッシュしないので、クライアントも「取れない投稿」として覚えず、少し置いて呼び直してよい
 - X の投稿でない URL は 422
 
 **備考**:

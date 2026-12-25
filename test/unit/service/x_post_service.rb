@@ -35,7 +35,10 @@ module Mulukhiya
       @original_validator = RemoteHost.validator
       RemoteHost.validator = ->(_host) {'93.184.216.34'}
       @storage = FakeStorage.new
-      @service = XPostService.new(storage: @storage)
+      @slots = Concurrent::Semaphore.new(1)
+      @service = XPostService.new(storage: @storage, slots: @slots)
+      @alerts = alerts = []
+      @service.define_singleton_method(:alert) {|error, _values| alerts.push(error.class)}
     end
 
     def teardown
@@ -74,16 +77,13 @@ module Mulukhiya
       assert_not_requested(:get, OEMBED)
     end
 
-    # 削除済み・非公開・X の障害・想定外の応答。どれも 1 回で諦めて、覚える。
+    # 消えた投稿・遮断・X の障害。1 回で諦めて、覚える。鳴らさない。
     def test_failure_is_cached_without_retry
       [
         {status: 404, body: '<html></html>'},
         {status: 403, body: ''},
         {status: 429, body: ''},
         {status: 500, body: ''},
-        {status: 200, body: '<html></html>'},
-        {status: 200, body: {url: 'https://x.com/a', title: '', html: '<a></a>'}.to_json},
-        {status: 200, body: '[]'},
       ].each_with_index do |response, i|
         WebMock.reset!
         stub = stub_request(:get, OEMBED).to_return(response)
@@ -91,8 +91,70 @@ module Mulukhiya
         assert_equal({url: nil}, @service.resolve("https://x.com/a/status/#{i + 1}"), response.to_s)
         assert_requested(stub, times: 1)
       end
-      assert_equal(('1'..'7').to_a, @storage.failures)
+      assert_equal(('1'..'4').to_a, @storage.failures)
       assert_empty(@storage.entries)
+      assert_empty(@alerts)
+    end
+
+    # 応答の形が変わったら、覚えたうえで鳴らす。空の本文として成功扱いにしない。
+    def test_unexpected_response_is_alerted
+      post = {url: 'https://x.com/a/status/1', author_name: 'a', html: HTML}
+      [
+        '<html></html>',
+        '[]',
+        {url: 'https://x.com/a', title: '', html: '<a></a>'}.to_json,
+        post.except(:url).to_json,
+        post.merge(html: '<div><p>本文</p></div>').to_json,
+      ].each_with_index do |body, i|
+        WebMock.reset!
+        stub_request(:get, OEMBED).to_return(status: 200, body:)
+
+        assert_equal({url: nil}, @service.resolve("https://x.com/a/status/#{i + 1}"), body)
+        assert_equal(i + 1, @alerts.size, body)
+      end
+      assert_equal(('1'..'5').to_a, @storage.failures)
+      assert_empty(@storage.entries)
+    end
+
+    # 403 は X に遮断されたときの応答でもあるので、記録に残す。404 は残さない。
+    def test_only_missing_post_is_quiet
+      assert_true(@service.send(:unavailable?, gateway_error(404)))
+      assert_false(@service.send(:unavailable?, gateway_error(403)))
+    end
+
+    # ⚠⚠ 混んでいるときは待たせず、覚えもしない。空けば取りに行ける。
+    def test_busy_is_neither_waited_nor_cached
+      stub_oembed
+      @slots.acquire
+
+      assert_equal({url: nil, retryable: true}, @service.resolve('https://x.com/a/status/20'))
+      assert_not_requested(:get, OEMBED)
+      assert_empty(@storage.failures)
+      @slots.release
+
+      assert_equal('投稿者', @service.resolve('https://x.com/a/status/20')[:author_name])
+    end
+
+    # 取得の成否や例外によらず、枠を返す。
+    def test_slot_is_released
+      stub_request(:get, OEMBED).to_return(status: 500)
+      @service.resolve('https://x.com/a/status/20')
+
+      assert_equal(1, @slots.available_permits)
+
+      stub_oembed
+      @storage.define_singleton_method(:set) {|*| raise 'boom'}
+      assert_raise(RuntimeError) {@service.resolve('https://x.com/a/status/21')}
+
+      assert_equal(1, @slots.available_permits)
+    end
+
+    # 混んでいても、覚えている投稿は返す。
+    def test_cached_result_is_returned_while_busy
+      @slots.acquire
+      @storage.entries['20'] = {'url' => nil}
+
+      assert_equal({'url' => nil}, @service.resolve('https://x.com/a/status/20'))
     end
 
     def test_timeout_is_cached
@@ -132,6 +194,12 @@ module Mulukhiya
     end
 
     private
+
+    def gateway_error(status)
+      error = Ginseng::GatewayError.new("Bad response #{status}")
+      error.response = Struct.new(:code).new(status)
+      return error
+    end
 
     def stub_oembed(html: HTML)
       return stub_request(:get, OEMBED).to_return(

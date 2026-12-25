@@ -198,7 +198,7 @@ git diff Gemfile.lock
 **5.52.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-12-14 に新設・`config/application.yaml` の版は同日 `f387f9d2` で 5.52.0 へ）:
 
 - #4976（ginseng-\* を最新へ）: 同期でピンが 5 本ずれていた。新しいマイルストーンの着手前なので、まとめて取り込む（ユーザー判断）。core v7.3.0・fediverse v10.0.2・piefed v0.8.0・web v5.0.0・style v1.1.16（rubocop 1.93）。gem ごとにコミットを分けた
-  - ⚠ 挙動が変わる: Misskey で末尾に全角「＃」のタグだけの行がある投稿を「タグを付け直す」と、その語がタグになる（fediverse v10.0.1）。`/piefed/communities` で PieFed の障害が 403 → 502（piefed v0.8.0）
+  - ⚠ 挙動が変わる: 末尾に全角「＃」のタグだけの行がある投稿を「タグを付け直す」と、その語がタグになる（fediverse v10.0.1）。`/piefed/communities` で PieFed の障害が 403 → 502（piefed v0.8.0）
   - fediverse v10.0.0 の `upload_remote_resource` の受信上限は、こちらが丸ごと上書きしているので届かない。web v5.0.0 の `Ginseng::Web::PublicHost` は使っていない（`Ginseng::PublicHost` を直に使う）
   - 2026-12-24 に 4 本を足した（ユーザー判断）: core v7.5.1・fediverse v10.0.5・piefed v0.9.0・redis v3.0.0。core は、ログに URI や設定のオブジェクトを渡すと資格情報が平文で出る不具合の修正（こちらの呼び出しに該当は見当たらない）
   - ⚠ 挙動が変わる: 確認できない投稿（消えた投稿の 404 を含む）の PieFed クリップは、例外でなく「not public」のログ 1 行で終わる（再試行も Sentry も無い・piefed v0.9.0）。Redis の `OOM`・`MISCONF`・`WRONGTYPE` などは、再送せずにすぐ例外になる（redis v3.0.0）
@@ -208,6 +208,17 @@ git diff Gemfile.lock
   - ⚠ `/photo/1`・`/i/web/status/` の付いた URL は oEmbed が 404 を返す。ID だけを取り出し、`https://x.com/i/status/<ID>` にそろえて問い合わせる
   - ⚠ キャッシュの寿命（`/service/x/post/cache/ttl`・12 時間）を延ばさない。X の規約は、消された投稿を持ち続けないよう求めている
   - 2026-12-26 に PR #4986 をマージし、dev24〜27（`f9607276e`）で確かめた: `features.x_post`・未ログインの 403・投稿者名と本文・消えた投稿の `null`・X 以外の URL の 422・キャッシュの寿命（43200 秒 / 600 秒）。Issue はリリース後に手で閉じ、capsicum（pooza/capsicum#1476）へもそのとき知らせる
+
+### リリース前レビュー（5 観点）の結果（2026-12-26）
+
+5 観点とも Sonnet で並列に回した（対象 `v5.51.0..725177931`）。赤 0・黄 4・緑 8。黄はすべて #4980。黄 4 件と緑 3 件は掃除 PR で直し、残りは記録のみ（ユーザー判断）。
+
+- 直した: X が応答しないと puma のスレッドが埋まる（gomander・vulcan は 5 本、shallu・zugoga は 10 本）→ 同時の取得をプロセスごとに 2 件までに絞り、超えた分は待たせず、覚えずに `{url: null, retryable: true}` を返す。応答の形の変化やこちらの不具合が通知されない → `AlertThrottle` を通して鳴らす。403 を記録しない → 404 だけを黙らせる。`blockquote` が無い応答を空の本文として覚える → 失敗にする。ほかに Redis の接続プールの使い回し・テストの隙間・`docs/api.md` を分けたときの参照先の直し漏れ
+- 記録のみ: `/x/post` のリクエストログに、表示した投稿の URL が残る（URL を受け取るほかの口と同じ扱い）
+- 記録のみ: `/piefed/communities` の障害が 502 になったので、外部の PieFed が落ちている間は 300 秒に 1 回まで管理者へ通知が出る
+- 記録のみ: Redis の停止中は `/x/post` の結果を覚えられず、表示のたびに X へ取りに行く（同時の取得の上限は効く）
+- 記録のみ: 本家の faye-websocket は IPv6 アドレスを直に書いた URL の角括弧を外さないので、listener が接続できない可能性がある（実際には試していない。listener は #4985 で廃止する）
+- 記録のみ: 末尾の全角「＃」の行がタグになる変化は、Misskey だけでなく Mastodon の付け直しにも及ぶ（上の #4976 の記述を直した）
 
 ## リリース済み: 5.51.0（2026-12-12）
 

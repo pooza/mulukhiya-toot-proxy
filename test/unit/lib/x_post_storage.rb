@@ -21,6 +21,18 @@ module Mulukhiya
       assert_equal([{url: nil}.to_json, 'EX', @storage.failure_ttl], @calls[1].last(3))
     end
 
+    def test_get
+      stub_redis(-> {{url: 'https://x.com/jack/status/20', text: '本文'}.to_json})
+
+      assert_equal({'url' => 'https://x.com/jack/status/20', 'text' => '本文'}, @storage.get('20'))
+    end
+
+    def test_get_missing
+      stub_redis(-> {})
+
+      assert_nil(@storage.get('20'))
+    end
+
     def test_does_not_retry
       stub_redis(-> {raise RedisClient::CannotConnectError, 'Connection refused'})
 
