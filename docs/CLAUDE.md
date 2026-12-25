@@ -203,6 +203,7 @@ git diff Gemfile.lock
   - 2026-12-24 に 4 本を足した（ユーザー判断）: core v7.5.1・fediverse v10.0.5・piefed v0.9.0・redis v3.0.0。core は、ログに URI や設定のオブジェクトを渡すと資格情報が平文で出る不具合の修正（こちらの呼び出しに該当は見当たらない）
   - ⚠ 挙動が変わる: 確認できない投稿（消えた投稿の 404 を含む）の PieFed クリップは、例外でなく「not public」のログ 1 行で終わる（再試行も Sentry も無い・piefed v0.9.0）。Redis の `OOM`・`MISCONF`・`WRONGTYPE` などは、再送せずにすぐ例外になる（redis v3.0.0）
   - 同じ日の bundler-audit に出た omniauth（2.4.3）と crass（1.0.10）も上げた。faye-websocket は `pooza/faye-websocket-ruby` のフォークをやめて本家の 0.13.1 へ戻した（GHSA-477m-5qf8-pjv6・証明書の確認の前にトークンの入ったヘッダーを送る）。フォークで足していたのは Hash を送れる `send`・証明書まわりのログ・IPv6 アドレスの URL。⚠ 本家の `send` は Hash だと何も送らずに `false` を返す＝`MisskeyListener` は JSON にして渡す。フォークは同日にアーカイブした（ユーザー判断。読み取りはできるので 5.51.0 までの `bundle install` は通る）。dev26・dev27・dev29 でイベントの受信を確かめた
+- #4980（X の投稿の投稿者名と本文を、公式の oEmbed から取る API）: pooza/capsicum#1476 からの依頼。使えるかどうかは `GET /mulukhiya/api/about` の `features` で知らせる。未着手
 
 ## リリース済み: 5.51.0（2026-12-12）
 
@@ -350,6 +351,21 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 直近の5回分だけを置く。それより古いものは [archive/sync-history.md](archive/sync-history.md)（移し方は `sync` スキルの冒頭）。
 
+### 2026-12-25 セッション同期の記録
+
+**本番には触っていない**（辞書台帳の読み取りと、公開の health / about を見ただけ）。chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-24）は期限前。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`d9ebd737f`・CI 緑）。open PR は #4983（dependabot・webmock 5.1.1 → 6.0.0・テスト専用の gem・CI 緑）と #4975（ドラフト）。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4967〜#4979）と open PR に指摘なし・PR 本体の申し送りもなし
+- **Issue**: open 11。新規は #4984（Ruby 4.1 に対応する・急がない・マイルストーンなし）。各サーバーの rbenv に 4.1 を足すのは pooza/chubo2#338 で、`.ruby-version` を上げるのはその後。この時点で dev24 の ruby-build は 4.1.0 を知らない
+- **ginseng-\* のピン**: ずれなし
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントは 12-22 が最新（既読）
+- **辞書台帳**: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。変わったのはアクセス数だけ
+- **chubo2**: 1 コミットを取り込んだ（モロヘイヤと無関係）。open 20 件。本番 3 台の FreeBSD 15.2 への更新（12-25 13:00〜の予定・pooza/chubo2#328）は、完了の記録がまだ無い。Akkoma の vhost の依頼（pooza/chubo2#336）は未着手
+- **本番 4 台**: 5.51.0・health はどれも 200
+- **Sentry**: unresolved **20 件**・**コメント 0 は 0 件**（2026-12-25 時点）。12-24 から新しい発生なし（1X は 461 のまま）
+- **harness の upstream**: 新しい stable なし。Misskey は 2026.12.1-rc.1（12-25）まで出ている
+
 ### 2026-12-24 セッション同期の記録
 
 **本番には触っていない。**chubo2 の Issue 棚卸し（11-26）はスキップ。
@@ -409,20 +425,6 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 - **辞書台帳**（pooza/chubo2 `af443fb`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。gomander の `v2/fairy.json` が 🟡 間欠 1/144、vulcan / zugoga の delmulin `common.json` が 🟡 → 🟢、`singer.json` が 51 → 56 語
 - **chubo2**: 未取り込み 1 コミット（gomander の mastodon-puma の monit 上限を 2560MB へ）。open 15 件
 - **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-12 時点）。12-11 から新しい発生なし
-
-### 2026-12-11 セッション同期の記録
-
-**本番には触っていない。**辞書台帳の生成と chubo2 の Issue 棚卸し（11-26）はスキップ。
-
-- **ブランチ**: `develop` は `origin/develop` と同一（`bab2ab74`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock）。Dependabot アラート **0 件**
-- **Codex**: 直近マージ（#4959〜#4970）に行コメントなし
-- **Issue**: open 8（#4971・#4953 と on-hold 6）。on-hold 以外でマイルストーンの無いものは無い
-- **ginseng-\* のピン**: fediverse v9.0.0 → v10.0.1（③見送りのまま）
-- **Annict の API**: 基準（11-05）と同じ。公式アカウントの取得は空の応答（`JSON::ParserError`・11-17 と同じ一過性と見ている）
-- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
-- **chubo2**: ローカルが 8 コミット遅れ（leech・writersBASE の作業）。open 15 件
-- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-11 時点）。-1X が count 455（+1）＝ 12-08 のきゅあすきーの null byte。コメントを書いた
-- **harness の upstream**: ✅ **Mastodon v5.0.1（12-10）を実走して緑・`verified` を v5.0.1 へ昇格した**（ユーザー依頼・pooza/mastodon はマージ中）。develop `bab2ab74`・`controller=mastodon url=http://localhost:3000` 2066 tests / **0 failures / 0 errors** / 189 omissions。詳細は台帳。Misskey は 2026.12.0-beta.1 まで・Akkoma は v3.20.1
 
 ## 投稿レイテンシ調査の記録（#4464・2026-08-02 完了）
 
