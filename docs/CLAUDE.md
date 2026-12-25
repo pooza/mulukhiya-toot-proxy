@@ -221,6 +221,14 @@ git diff Gemfile.lock
 - 記録のみ: 本家の faye-websocket は IPv6 アドレスを直に書いた URL の角括弧を外さないので、listener が接続できない可能性がある（実際には試していない。listener は #4985 で廃止する）
 - 記録のみ: 末尾の全角「＃」の行がタグになる変化は、Misskey だけでなく Mastodon の付け直しにも及ぶ（上の #4976 の記述を直した）
 
+### harness の実走（2026-12-26）
+
+`develop` の `63de133c0` で 3 系統とも 0 failures / 0 errors（2096 tests）。1 系統ずつ `env -i` で回し、`TestHarness: controller=` が狙った系と一致することを確かめた。
+
+- Mastodon v5.0.4: 4502 assertions・189 omissions
+- Misskey 2026.12.0: 4543 assertions・173 omissions
+- Akkoma v3.20.3（dev29）: 4980 assertions・180 omissions
+
 ## リリース済み: 5.51.0（2026-12-12）
 
 本番 4 台へデプロイ済み（02:52〜02:57・shallu → zugoga → gomander → vulcan・`main` の `3421ef83`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.51.0)（PR #4967）。全台 version 5.51.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。vulcan は上げる前に `hkeys schedules`（db 2）で実況中の人がいないことを確かめた。
