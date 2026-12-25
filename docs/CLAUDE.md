@@ -207,6 +207,7 @@ git diff Gemfile.lock
   - oEmbed は認証不要・流量の制限なし（docs.x.com の oEmbed API の表。2026-12-26 に確認）。モロヘイヤの User-Agent のままで通り、本番 4 台の回線からも 200 だった
   - ⚠ `/photo/1`・`/i/web/status/` の付いた URL は oEmbed が 404 を返す。ID だけを取り出し、`https://x.com/i/status/<ID>` にそろえて問い合わせる
   - ⚠ キャッシュの寿命（`/service/x/post/cache/ttl`・12 時間）を延ばさない。X の規約は、消された投稿を持ち続けないよう求めている
+  - 2026-12-26 に PR #4986 をマージし、dev24〜27（`f9607276e`）で確かめた: `features.x_post`・未ログインの 403・投稿者名と本文・消えた投稿の `null`・X 以外の URL の 422・キャッシュの寿命（43200 秒 / 600 秒）。Issue はリリース後に手で閉じ、capsicum（pooza/capsicum#1476）へもそのとき知らせる
 
 ## リリース済み: 5.51.0（2026-12-12）
 
