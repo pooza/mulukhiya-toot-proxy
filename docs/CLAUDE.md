@@ -355,9 +355,9 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 **本番には触っていない**（辞書台帳の読み取りと、公開の health / about を見ただけ）。chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-24）は期限前。
 
-- **ブランチ**: `develop` は `origin/develop` と同一（`d9ebd737f`・CI 緑）。open PR は #4983（dependabot・webmock 5.1.1 → 6.0.0・テスト専用の gem・CI 緑）と #4975（ドラフト）。Dependabot アラート **0 件**
+- **ブランチ**: `develop` は `origin/develop` と同一（`d9ebd737f`・CI 緑）。open PR は #4983（dependabot・webmock 5.1.1 → 6.0.0・テスト専用の gem・CI 緑・同日マージ）と #4975（ドラフト）。Dependabot アラート **0 件**
 - **Codex**: 直近マージ（#4967〜#4979）と open PR に指摘なし・PR 本体の申し送りもなし
-- **Issue**: open 11。新規は #4984（Ruby 4.1 に対応する・急がない・マイルストーンなし）。各サーバーの rbenv に 4.1 を足すのは pooza/chubo2#338 で、`.ruby-version` を上げるのはその後。この時点で dev24 の ruby-build は 4.1.0 を知らない
+- **Issue**: open 11。新規は #4984（Ruby 4.1 に対応する・急がない）。同日に 5.54.0 を新設して載せた（ユーザー判断。着手の条件 3 つは Issue にあり、揃わなければ次の版へ送る）。各サーバーの rbenv に 4.1 を足すのは pooza/chubo2#338 で、`.ruby-version` を上げるのはその後。この時点で dev24 の ruby-build は 4.1.0 を知らない
 - **ginseng-\* のピン**: ずれなし
 - **Annict の API**: 基準（11-05）と同じ。公式アカウントは 12-22 が最新（既読）
 - **辞書台帳**: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。変わったのはアクセス数だけ
