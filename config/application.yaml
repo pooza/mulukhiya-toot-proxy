@@ -815,6 +815,18 @@ service:
       accounts: https://accounts.spotify.com
       api: https://api.spotify.com
       track: https://open.spotify.com/
+  # X の投稿の投稿者名と本文（`GET /x/post`・#4980）。
+  x:
+    post:
+      cache:
+        # ⚠ X で消された投稿を持ち続けないため、1 日より短くしておく。
+        ttl: 43200
+        # 取れなかった投稿も、この秒数だけ覚えておく。
+        failure_ttl: 600
+      # 1 件の取得全体の締切（秒）。再送はしない。⚠ capsicum は 5 秒で切るので、その内側に置く。
+      timeout: 4
+    urls:
+      oembed: https://publish.x.com/oembed
 sharkey:
   capabilities:
     reaction: true

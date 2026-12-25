@@ -245,6 +245,7 @@ Bad response 404` のように内部メソッド名と上流ステータスが�
 | `features.spotify_enabled`（`/service/spotify/oauth/user_oauth_enabled` + 資格情報設定時に有効） | `/spotify/oauth_uri`, `/spotify/auth`, `/spotify/currently_playing` |
 | `features.spotify_linked`（当該ユーザーが Spotify 連携済みか） | `/spotify/currently_playing` |
 | `features.user_handler_config`（常時 `true`。#4936 未デプロイのバージョンではキー自体が欠落し capsicum は false 判定して入口を出さない） | `/handler/list`, `/handler/config` |
+| `features.x_post`（常時 `true`。#4980 未デプロイのバージョンではキー自体が欠落し capsicum は false 判定する） | `/x/post` |
 
 ## モロヘイヤ検出プロトコル
 
@@ -1392,6 +1393,41 @@ Mastodon 本体・モロヘイヤの Puma・Sidekiq を合算した値**で、`#
 
 - 上限のページ（`max_page`）では `has_next` は `false` になる
 - 知らないパラメータは無視される（5.40.x までは内部用の `skip_cache` / `limit` / `rule` が素通しだった）
+
+#### GET /mulukhiya/api/x/post
+
+X（x.com / twitter.com）の投稿の投稿者名と本文を返す（#4980）。X は、認めたボット以外には OGP の無いページを返すので、
+SNS のプレビューカードが「X」という題名だけになる。その代わりに、公式の oEmbed から取る。
+
+- **認証**: 必須
+- **パラメータ**:
+
+| 名前 | 型 | 必須 | 説明 |
+|------|-----|------|------|
+| `url` | string | 必須 | X の投稿の URL（最大 2048 文字）。`/photo/1`・`/i/web/status/...` の形や、クエリの付いたものも受け付ける |
+
+**レスポンス例**:
+
+```json
+{
+  "url": "https://x.com/jack/status/20",
+  "author_name": "jack",
+  "author_url": "https://x.com/jack",
+  "text": "just setting up my twttr"
+}
+```
+
+- 取れなかったとき（削除済み・非公開・X の障害・時間切れ）は `{ "url": null }`（404 ではなく 200）
+- X の投稿でない URL は 422
+
+**備考**:
+
+- `text` はプレーンテキスト。改行は `\n`。リンクや画像は `https://t.co/...` などの短縮 URL の文字列のまま残る。本文の無い投稿では空文字列
+- `url` は X が返した正規の URL。渡した URL のユーザー名が違っていても、本来の投稿者のものになる
+- 画像は取れない（oEmbed に含まれない）
+- 結果は Redis に 12 時間キャッシュする（`/service/x/post/cache/ttl`）。X で消された投稿を持ち続けないため、1 日より短くしておく。取れなかった結果も 10 分覚える（`/service/x/post/cache/failure_ttl`）
+- 1 件の取得は `/service/x/post/timeout` 秒（デフォルト 4 秒）で諦め、再送しない
+- 関連: `pooza/capsicum#1476`
 
 ### P4: NowPlaying・Webhook・番組情報
 
