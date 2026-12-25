@@ -351,6 +351,22 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 
 直近の5回分だけを置く。それより古いものは [archive/sync-history.md](archive/sync-history.md)（移し方は `sync` スキルの冒頭）。
 
+### 2026-12-26 セッション同期の記録
+
+**本番には触っていない**（ログ・版・設定の読み取りだけ）。harness の upstream（12-24）は期限前。
+
+- **ブランチ**: `develop` は `origin/develop` と同一（`d574eae46`・CI 緑）。open PR は #4975（ドラフト）だけ。Dependabot アラート **0 件**
+- **Codex**: 直近マージ（#4973〜#4983）と open PR に未対応の指摘なし
+- **Issue**: open 12。マイルストーンの割り当ては記録どおり（5.52.0: #4976・#4980 / 5.53.0: #4981・#4982・#4985 / 5.54.0: #4984）
+- **Ruby 4.1.0 の正式版が出た**（12-26 早朝）。#4984 の着手の条件はどれもまだ: FreeBSD の pkg の ruby-build（20261209）は 4.1.0 を知らない（pooza/chubo2#338。ruby-build の本家には定義がある）・pooza/ginseng-style#165 は open・nokogiri 1.19.8 / pg 1.7.1 / ffi 1.17.4 / prism 2.3.0 の Linux 向けビルド済み版は `< 4.1.dev` のまま・#4985 は未着手
+- **ginseng-\* のピン**: ずれなし
+- **Annict の API**: 基準（11-05）と同じ。公式アカウントは 12-22 が最新（既読）
+- **辞書台帳**: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）
+- **chubo2 の Issue 棚卸し（30 日ごと）**: open 20 件を見直した（`ca9d490`）。**close 候補は pooza/chubo2#316**（Ruby の脆弱性。Ubuntu の `ruby3.3` 3.3.8-2ubuntu3.2 と flauros の `ruby3.2` に、changelog で 7 件すべての修正を確認。実機にも入っている）。**きっかけが来ていたのは 2 件**: pooza/chubo2#29（PostgreSQL 19.0 が FreeBSD の pkg に来た）・pooza/chubo2#315（7 台とも nginx の修正版が入り、HTTP/2 も戻っている）。判断はユーザーに残した。pooza/chubo2#321 の計測は inori にあり、miki からは読めず未確認
+- **本番 4 台**: 5.51.0・health はどれも 200。FreeBSD 3 台は 15.1-p8 のまま（15.2 への更新は 12-27 11:00〜の予定・pooza/chubo2#328）
+- **Sentry**: unresolved **20 件**・**コメント 0 は 0 件**（2026-12-26 時点）。最後の発生は 12-22 の 1X
+- **harness の upstream**: 新しい stable なし（Misskey は 2026.12.1-rc.1 まで）
+
 ### 2026-12-25 セッション同期の記録
 
 **本番には触っていない**（辞書台帳とログの読み取り、公開の health / about を見ただけ）。chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-24）は期限前。
@@ -411,20 +427,6 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
 - **chubo2**: 未取り込み 3 コミット（dev29 の Akkoma v3.20.3・kues の再起動タイマー・dns-drift）。open 13 件
 - **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-14 時点）。12-12 から新しい発生なし
 - **harness の upstream**: ✅ **Misskey 2026.12.0 と Akkoma v3.20.3 を実走して緑・`verified` を昇格した**（ユーザー依頼）。develop `3f315b0c`。Misskey 2068 tests / 0 failures / 0 errors / 173 omissions、Pleroma（dev29）2068 tests / 0 failures / 0 errors / 180 omissions。chubo2 の harness は `2fcba45`。Akkoma は「新版は報告だけ・検証は急かさない」のまま（ユーザー確認）
-
-### 2026-12-12 セッション同期の記録
-
-**本番には触っていない。**chubo2 の Issue 棚卸し（11-26）と harness の upstream（12-11）はスキップ。
-
-- **ブランチ**: `develop` は `origin/develop` と同一（`c70d09d9`）。open PR は 5.51.0 のリリース用 #4967（ドラフト）と Dependabot の #4972（test-unit 3.8.0・webmock・CI 緑）。Dependabot アラート **0 件**
-- **Codex**: 直近マージ（#4963〜#4970）に行コメントなし・PR 本体の申し送りもなし
-- **Issue**: open 8（#4971・#4953 と on-hold 6）。変動なし
-- **ginseng-\* のピン**: **新しく ginseng-core v7.2.0 → v7.2.1**（12-11・pooza/ginseng-core#779: `Ginseng::URI.scan` が読めない候補 1 つで全体を例外にしていたのを、飛ばすように）。本文の URL の扱いに当たる。同日 PR #4973 で取り込んだ。fediverse v9.0.0 → v10.0.1 は③見送りのまま
-- **Annict の API**: 基準（11-05）と同じ。公式アカウントも 12-05 のメンテナンス告知が最新（既読）
-- **タグ辞書の後継**（§6-5）: `tags` 2411・`pron` 2412・`dic` 2890 でいずれも 🟢。#4953 は動きなし
-- **辞書台帳**（pooza/chubo2 `af443fb`）: **🔴 の新規なし**（直書き 1・台帳に無い 2 は既知）。gomander の `v2/fairy.json` が 🟡 間欠 1/144、vulcan / zugoga の delmulin `common.json` が 🟡 → 🟢、`singer.json` が 51 → 56 語
-- **chubo2**: 未取り込み 1 コミット（gomander の mastodon-puma の monit 上限を 2560MB へ）。open 15 件
-- **Sentry**: unresolved **22 件**・**コメント 0 は 0 件**（2026-12-12 時点）。12-11 から新しい発生なし
 
 ## 投稿レイテンシ調査の記録（#4464・2026-08-02 完了）
 
