@@ -208,6 +208,10 @@ git diff Gemfile.lock
   - ⚠ `/photo/1`・`/i/web/status/` の付いた URL は oEmbed が 404 を返す。ID だけを取り出し、`https://x.com/i/status/<ID>` にそろえて問い合わせる
   - ⚠ キャッシュの寿命（`/service/x/post/cache/ttl`・12 時間）を延ばさない。X の規約は、消された投稿を持ち続けないよう求めている
   - 2026-12-26 に PR #4986 をマージし、dev24〜27（`f9607276e`）で確かめた: `features.x_post`・未ログインの 403・投稿者名と本文・消えた投稿の `null`・X 以外の URL の 422・キャッシュの寿命（43200 秒 / 600 秒）。Issue はリリース後に手で閉じ、capsicum（pooza/capsicum#1476）へもそのとき知らせる
+- #4988（Misskey 2026.12.1 でプッシュ購読のキャッシュのキーが変わり、登録後の無効化が空振りする）: capsicum のセッションの起票。新旧両方のキーを消す（PR #4989・2026-12-27 にマージ）。レビューと実走のあとに足した（ユーザー判断）
+  - ⚠ **ダイスキーを 2026.12.1 に上げるのは、5.52.0 を本番へ入れたあと。**先に上げると、新しい端末に最大で約 1 時間プッシュが届かない
+  - 2026-12-27 に dev27（`e47165fd1`・Misskey は 2026.12.0+0）で、登録・解除とも新旧両方のキーが消えることを確かめた（新キーは試験用に置いた）。Issue はリリース後に手で閉じる
+  - ⚠ 残っている食い違い: `/misskey/url` にポート番号があると、キーの接頭辞が Misskey（`host:port`）とモロヘイヤ（ホスト名だけ）でずれて消えない。`/misskey/redis/prefix` を明示すれば合う
 
 ### リリース前レビュー（5 観点）の結果（2026-12-26）
 
@@ -228,6 +232,12 @@ git diff Gemfile.lock
 - Mastodon v5.0.4: 4502 assertions・189 omissions
 - Misskey 2026.12.0: 4543 assertions・173 omissions
 - Akkoma v3.20.3（dev29）: 4980 assertions・180 omissions
+
+2026-12-27 に #4988 の修正を足したので、`develop` の `e47165fd1` で回し直した。3 系統とも 0 failures / 0 errors（2097 tests）。リポジトリの複製とモロヘイヤ用の Redis を系ごとに分けて、同時に回した。
+
+- Mastodon v5.0.4: 4504 assertions・189 omissions
+- Misskey 2026.12.1: 4559 assertions・173 omissions
+- Akkoma v3.20.3（dev29）: 4670 assertions・180 omissions
 
 ## リリース済み: 5.51.0（2026-12-12）
 
