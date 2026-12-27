@@ -203,6 +203,8 @@ git diff Gemfile.lock
 
 12-28 の朝の予定だったが、ダイスキーを Misskey 2026.12.1 へ上げる前に #4988 が要るので早めた（ユーザー判断）。**これでダイスキーを 2026.12.1 へ上げてよい**（pooza/misskey#479）。
 
+2026-12-27 に dev27 の Misskey `2026.12.1+4`（`e5dfdd0261`）との組み合わせも確かめた。Misskey の `/api/sw/register` が置いた `userSwSubscriptions:v2` のキャッシュが、モロヘイヤの登録・解除の処理でどちらも消える。モロヘイヤ経由の画像のアップロード・画像付きの投稿・リアクションも通り、listener は Misskey の再起動のあと自動でつながり直した。⚠ `/mulukhiya/api/sw/register` の口そのものは、試験用アカウントのトークンに `write:account` が無く 403 になるので、内側の処理（`register_sw_subscription`）を呼んで見た。
+
 **5.52.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-12-14 に新設・`config/application.yaml` の版は同日 `f387f9d2` で 5.52.0 へ）:
 
 - #4976（ginseng-\* を最新へ）: 同期でピンが 5 本ずれていた。新しいマイルストーンの着手前なので、まとめて取り込む（ユーザー判断）。core v7.3.0・fediverse v10.0.2・piefed v0.8.0・web v5.0.0・style v1.1.16（rubocop 1.93）。gem ごとにコミットを分けた
