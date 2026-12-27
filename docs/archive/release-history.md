@@ -2,6 +2,54 @@
 
 CLAUDE.md から分離した過去のリリースノート。直近リリースは [CLAUDE.md](../CLAUDE.md) を参照。
 
+## リリース済み: 5.48.0（2026-11-22）
+
+本番 4 台へデプロイ済み（21:30〜21:34・shallu → zugoga → gomander → vulcan・`main` の `fc377360`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.48.0)（PR #4937）。全台 version 5.48.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。起動時の libheif は 4 台とも `enabled: false`（FreeBSD 3 台 1.23.6・vulcan 1.21.2。基準 1.23.7）。
+
+- vulcan は上げる前に、Sidekiq の Redis（db 2）の `schedules` に個人の `decoration_initialize_<名前>` が無い＝実況中の人がいないことを確かめた（あるのは定期の `decoration_initialize` だけ）
+- デプロイ直後の shallu のログの error 2 件は Annict の `Net::ReadTimeout`（#4801 の平常）
+
+[マイルストーン 5.48.0](https://github.com/pooza/mulukhiya-toot-proxy/milestone/650)。`config/application.yaml` は 5.48.0 へバンプ済み（2026-11-18）。
+
+- #4912（実況のデコ。付けたデコの ID を別に保存して、それだけを外す・通知に番組名とデコ名・実況中かどうかと外れる時刻を返す API。範囲は 2026-11-17 にユーザーが決めた）
+- #4880 の手順 4（`MecabRemoteDictionary` とスキーマの `mecab` 型を消す）。注意書きは 5.47.0 の wiki とリリースノートで出した
+- #4920（Akkoma のメディアカタログで、項目ごとの Redis の接続と同期の取得。引き金は Akkoma の本番投入）
+- ginseng-core v7.1.0・ginseng-piefed v0.7.0 の取り込み（2026-11-18 のピンのずれ）
+- #4928（ginseng-youtube v4.0.1・ginseng-redis v2.1.3 の取り込み。どちらも patch で急ぎではない）
+- #4924（HEIF を開く libheif の基準の版を設定で上げられるようにする。⚠ 設定はコードの値より下げられない形に）
+
+5 件とも PR で develop へ入った（#4930〜#4934・2026-11-21）。
+
+### リリース前レビュー（5 観点）の結果（2026-11-21）
+
+範囲は `v5.47.2..develop`（32 ファイル・+835/−241）。**赤は 0 件**、セキュリティは指摘なし。黄 5・緑 3 の行き先はユーザーが決めた。
+
+- **掃除 PR で直した**（ステージング検証の前）: デコを付けてから記録を書いていた順番（書き込みが落ちると外れなくなる）・`docs/api.md` にデコの 3 つの口・
+  メタデータの取得に落ちた側が別のスレッドのファイルを消しうる件（#4920 で入れた行）・廃止した辞書の型の案内を wiki と同じ `relative` に・`compose_template_container.rb` の古いコメント
+- **リリース後の更新で直す**: wiki（`実況に関する設定項目`・`ImageFormatConvertHandler`・MeCab の 3 ページの「予定」の書き方）
+- **直さない**: 定数の置き場所・`VALID_KEYS` の重複（読みにくさだけ）
+- ⚠⚠ **デプロイの直前に見る（記録のみ）**: 更新をまたいで実況中だった人は、1 回限りデコが外れずに残る（5.47.2 にあった「記録が無ければ設定のデコを外す」逃げ道が無くなった）。
+  デコは Misskey だけなので **vulcan で、デプロイの時点に実況中の人がいないこと**を見てから上げる（Sidekiq の `decoration_initialize_*` の予約）
+
+### リリース準備の結果（2026-11-22）
+
+- **セキュリティ**: Dependabot 0 件・bundler-audit 0 件（advisory-db 2026-11-21）。`bundle update` は `ecaf3086`（11-21）。main から develop への戻し漏れなし
+- **harness**（develop `9bb753c8`・3 系統とも 0 failures / 0 errors）:
+
+  | 系 | 結果 |
+  | --- | --- |
+  | `controller=mastodon url=http://localhost:3000`（v4.7.6） | 2012 tests / 4228 assertions / 189 omissions |
+  | `controller=misskey url=http://localhost:3001`（2026.11.0） | 2012 tests / 4283 assertions / 173 omissions |
+  | `controller=pleroma url=https://st.akkoma.b-shock.org`（3.20.1） | 2012 tests / 4349 assertions / 180 omissions |
+
+  omission は 5.47.2 と同数（Mastodon・Misskey）。⚠ Mastodon と Misskey を**並べて走らせると、モロヘイヤの Redis（6379）を取り合ってログに `Background save already in progress` が出る**（結果は緑。気になるなら 1 系統ずつ）
+- **ステージング**: dev24〜27 は 11-21 13:14 に `ecaf3086` で再起動済み（docs だけの差）。4 台とも health 200・version 5.48.0。dev29 は 5.47.0 のままだったので develop へ上げた（health 200）
+  - #4912: dev27 で `decoration/list` 200・`decoration/live` は `{"live":false}`・`decoration/restore` は 404（外すデコが無い）、dev25（Mastodon）の `decoration/live` は 404。⚠ 実況の始まりから終わりまでの通しは見ていない（単体テストのみ）
+  - #4880: ステージング 5 台・本番 4 台の `local.yaml` に `mecab` は 0 件（上げても設定エラーにならない）
+  - #4924: `LibHeif.summary` は dev25 `1.23.6`・dev27 `1.21.2` とも `safe_version: "1.23.7"`・`enabled: false`（閉じたまま）
+  - #4920: dev29 の `/mulukhiya/api/media` は 200・メタデータあり・1 回目 0.52 秒 → 2 回目 0.18 秒。再起動の後にエラーなし
+  - WebUI: 画面のファイル（`views/`・`public/`）の変更は無し。dev29 のメディアカタログはユーザーが目視で OK。dev27 の設定画面はデコが未登録で選択肢が出ない（ダイスキーで出る想定・ユーザー判断で省略）。`docs/api.md` の認証の表記を Bearer に直した（`1a2b3105`）
+
 ## リリース済み: 5.47.2（2026-11-19・ホットフィックス）
 
 本番 4 台へデプロイ済み（21:35〜21:37・shallu → zugoga → gomander → vulcan・`main` の `769b71b5`・**Ruby 4.0.9 → 4.0.10**）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.47.2)。全台 version 5.47.2・Ruby 4.0.10・YJIT 有効・health 200・`config: OK`・monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。

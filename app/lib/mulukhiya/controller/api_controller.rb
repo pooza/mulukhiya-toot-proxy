@@ -1190,6 +1190,24 @@ module Mulukhiya
       return @renderer.to_s
     end
 
+    # X の投稿の投稿者名と本文 (#4980)。外への取得を伴うので、トークンの無い要求は断る。
+    get '/x/post' do
+      raise Ginseng::AuthError, 'Unauthorized' unless sns.account
+      errors = XPostContract.new.exec(params)
+      if errors.present?
+        @renderer.status = 422
+        @renderer.message = {errors:}
+        return @renderer.to_s
+      end
+      @renderer.message = XPostService.new.resolve(params[:url])
+      return @renderer.to_s
+    rescue => e
+      report_error(e)
+      @renderer.status = e.status
+      @renderer.message = {error: e.message}
+      return @renderer.to_s
+    end
+
     def token
       return nil unless (header = @headers['Authorization']) && header =~ /\ABearer\s+(\S+)/i
       bearer = Regexp.last_match(1)

@@ -103,7 +103,7 @@ module Mulukhiya
     # ⚠ **上流の entity を壊さない。**追加キー 1 つだけを足すので、未知のキーを
     # 無視する既存クライアント（capsicum / tomato-shrieker）は壊れない。
     # ⚠ **落ちた添付が無ければキー自体を足さない**（常時付けると entity の形が
-    # 常に変わる）。契約は `docs/api.md` の「Webhook」節が正本。
+    # 常に変わる）。契約は `docs/api-program.md` の「Webhook」節が正本。
     def webhook_response_body(reporter)
       body = reporter.response.parsed_response
       # ⚠ 上流が Hash 以外（配列・文字列・エラーページ）を返すことがある。
@@ -143,7 +143,7 @@ module Mulukhiya
     #
     # ⚠⚠ **Misskey は `createdNote.files`**（トップレベルの `files` ではない）。
     # トップレベルを読むと常に見つからず、**毎回「全部欠けている」と誤判定する**
-    # （`docs/api.md` の「応答の添付配列」と同じ罠）。
+    # （`docs/api-program.md` の「応答の添付配列」と同じ罠）。
     def response_attachment_count(body)
       attachments = body['media_attachments'] || body.dig('createdNote', 'files')
       return attachments.is_a?(Array) ? attachments.size : nil
@@ -166,7 +166,7 @@ module Mulukhiya
         # ⚠ **`url` が nil になる回がある (#4694)。**`SlackWebhookPayload` は
         # `blocks` の `type: image` を `image_url` の有無を見ずに images へ積むので、
         # `image_url` を持たない image ブロックがここまで来る。
-        # `docs/api.md` は `url` を string と書いているので、**キーごと落とす**
+        # `docs/api-program.md` は `url` を string と書いているので、**キーごと落とす**
         # （null を返して契約を破らない）。
         entry = {'message' => error[:message] || error['message']}
         url = attachment['image_url']

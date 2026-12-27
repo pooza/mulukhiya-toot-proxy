@@ -209,6 +209,19 @@ module Mulukhiya
       end
     end
 
+    # Misskey 2026.12.1 でキャッシュの名前が変わった (#4988)。`del` は存在しないキーでも
+    # 成功するので、消すキーそのものを見ないと空振りに気づけない。
+    def test_invalidate_sw_subscription_cache_deletes_both_generations
+      assert_equal([
+        'misskey.test:kvcache:userSwSubscriptions:v2:user1',
+        'misskey.test:kvcache:userSwSubscriptions:user1',
+      ], invalidated_keys('misskey.test'))
+      assert_equal([
+        'kvcache:userSwSubscriptions:v2:user1',
+        'kvcache:userSwSubscriptions:user1',
+      ], invalidated_keys(nil))
+    end
+
     def test_parse_emoji_palette_entries_with_nil
       assert_equal([], @service.send(:parse_emoji_palette_entries, nil))
     end
@@ -216,6 +229,21 @@ module Mulukhiya
     def test_parse_emoji_palette_entries_with_malformed
       assert_equal([], @service.send(:parse_emoji_palette_entries, '{}'))
       assert_equal([], @service.send(:parse_emoji_palette_entries, '[]'))
+    end
+
+    private
+
+    def invalidated_keys(prefix)
+      keys = []
+      redis = Object.new
+      redis.define_singleton_method(:del) {|key| keys.push(key)}
+      original = MisskeyService.instance_variable_get(:@sns_redis)
+      MisskeyService.instance_variable_set(:@sns_redis, redis)
+      @service.define_singleton_method(:sns_redis_prefix) {prefix}
+      @service.send(:invalidate_sw_subscription_cache, 'user1')
+      return keys
+    ensure
+      MisskeyService.instance_variable_set(:@sns_redis, original)
     end
   end
 end

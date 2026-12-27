@@ -36,6 +36,9 @@ module Mulukhiya
   #                        サーバー設定を要さないので compose_templates と同じ presence
   #                        ベース (true 固定)。capsicum の切り替え画面の入口の出し分けに
   #                        使う (pooza/capsicum#1398)
+  #   - x_post           : X の投稿の投稿者名と本文を返す `GET /x/post` (#4980) が使えるか。
+  #                        サーバー設定を要さないので presence ベース (true 固定)。
+  #                        capsicum がカードを差し替えるかの判定に使う (pooza/capsicum#1476)
   #
   # 新しい動的フラグを増やす際は REGISTRY に 1 行追加する。
   class DynamicFeatures
@@ -56,6 +59,7 @@ module Mulukhiya
       'spotify_enabled' => ->(_sns) {SpotifyUserService.config?},
       'spotify_linked' => ->(sns) {sns.account&.spotify_linked? || false},
       'user_handler_config' => ->(_sns) {true},
+      'x_post' => ->(_sns) {true},
     }.freeze
 
     def initialize(sns)

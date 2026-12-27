@@ -50,6 +50,7 @@ capsicum が初期段階で必要とするもの:
 
 当面は `docs/api.md`（マークダウン）で十分。
 将来的に OpenAPI (Swagger) への移行も検討可能だが、初期段階では保守コストを避ける。
+→ 2026-12-24 に検討用の Issue を立てた（#4981・急がない）。
 
 ## 2. モロヘイヤ検出プロトコルの明文化
 
@@ -428,7 +429,7 @@ capsicum の macOS Share Extension（capsicum #422）によるナウプレ投稿
 | GET | `/spotify/currently_playing` | 現在再生中の URL（`{url}` / 無再生は `{url: null}`） | SNS token |
 | DELETE | `/spotify/auth` | 連携解除 | SNS token |
 
-- **認証フロー**: capsicum が **SNS トークン付きで** `GET /spotify/oauth_uri` を叩いて認可 URL を得て、ブラウザで開く。Redirect URI で捕捉した認可コードを、⚠ **1 で受け取った URI の `state` と一緒に** `POST /spotify/auth` に渡す。詳細は `docs/api.md` の「Spotify user OAuth」節。
+- **認証フロー**: capsicum が **SNS トークン付きで** `GET /spotify/oauth_uri` を叩いて認可 URL を得て、ブラウザで開く。Redirect URI で捕捉した認可コードを、⚠ **1 で受け取った URI の `state` と一緒に** `POST /spotify/auth` に渡す。詳細は `docs/api-program.md` の「Spotify user OAuth」節。
 - ⚠⚠ **5.37.0 (#4414) からの破壊的変更**（capsicum 側の改修が要る・申し送りは pooza/capsicum#737）:
   - `GET /spotify/oauth_uri` は **Bearer 無しだと 403**。`state` を**呼んだ本人のアカウントに縛る**ため（縛らないと、攻撃者の code/state の組を被害者の callback へ流し込めて、攻撃者のトークンが被害者の UserConfig に入る）
   - `POST /spotify/auth` は **`state` 無しだと 422**、知らない・使用済み・別アカウントの `state` は **403**
@@ -458,6 +459,6 @@ Spotify Developer Dashboard で Redirect URI（`/service/spotify/oauth/redirect_
 
 モロヘイヤ側でエンドポイントの追加・変更・廃止がある場合:
 
-- API ドキュメント（`docs/api.md`）を更新する
+- API ドキュメント（`docs/api.md`・`docs/api-program.md`）を更新する
 - 破壊的変更がある場合は capsicum リポジトリに Issue を起票する
 - 可能であればレスポンスにバージョン情報を含め、後方互換性の判断材料とする

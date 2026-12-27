@@ -579,6 +579,26 @@ properties:
           urls:
             type: object
         type: object
+      x:
+        properties:
+          post:
+            properties:
+              cache:
+                properties:
+                  failure_ttl:
+                    minimum: 1
+                    type: integer
+                  ttl:
+                    minimum: 1
+                    type: integer
+                type: object
+              timeout:
+                minimum: 1
+                type: integer
+            type: object
+          urls:
+            type: object
+        type: object
     type: object
   spoiler:
     properties:

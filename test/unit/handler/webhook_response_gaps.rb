@@ -148,7 +148,7 @@ module Mulukhiya
       assert_equal(WebhookImageHandler::GENERIC_DROP_MESSAGE, @handler.errors.first[:message])
     end
 
-    # 🔴 **③ `url` が nil にならない。**`docs/api.md` は string と書いている。
+    # 🔴 **③ `url` が nil にならない。**`docs/api-program.md` は string と書いている。
     def test_url_key_is_omitted_when_absent
       entries = attachment_errors([
         {attachment: {'image_url' => 'https://example.com/a.png'}, message: 'x'},
