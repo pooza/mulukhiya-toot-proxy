@@ -43,7 +43,7 @@
 **唯一の例外: Misskey の `sw_subscription`**（[misskey_service.rb](../app/lib/mulukhiya/service/misskey_service.rb)）。
 
 - 行の `create` / `update` / `delete`（`for_update` + トランザクション）
-- あわせて Misskey の Redis キャッシュ `kvcache:userSwSubscriptions:<userId>` を `del`（行を書き換えたら飛ばさないと Misskey が古い値を読むため）
+- あわせて Misskey の Redis キャッシュ `kvcache:userSwSubscriptions:v2:<userId>`（2026.12.1 以降）と `kvcache:userSwSubscriptions:<userId>`（2026.12.0 まで）を `del`（行を書き換えたら飛ばさないと Misskey が古い値を読むため）
 
 やむを得なかった理由は、Misskey の `/api/sw/register` が重複 subscription を溜め込むうえ、**それを修復する API が無い**こと。#4408 で導入し、#4420 で決定化・トランザクション化した。
 

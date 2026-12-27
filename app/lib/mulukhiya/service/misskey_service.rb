@@ -4,6 +4,10 @@ module Mulukhiya
     include SNSMethods
     include SNSServiceMethods
 
+    # Misskey の `PushNotificationService` が購読の一覧を置く `RedisKVCache` の名前 (#4988)。
+    # 前が 2026.12.1 以降、後が 2026.12.0 まで。版を見ずに両方消す。
+    SW_SUBSCRIPTION_CACHES = ['userSwSubscriptions:v2', 'userSwSubscriptions'].freeze
+
     def nodeinfo
       return NodeInfo.instance.data if NodeInfo.instance.cached?
       return super.merge(metadata: {themeColor: theme_color})
@@ -275,10 +279,12 @@ module Mulukhiya
     end
 
     def invalidate_sw_subscription_cache(user_id)
-      key = "kvcache:userSwSubscriptions:#{user_id}"
       prefix = sns_redis_prefix
-      key = "#{prefix}:#{key}" if prefix
-      self.class.sns_redis.del(key)
+      SW_SUBSCRIPTION_CACHES.each do |name|
+        key = ['kvcache', name, user_id].join(':')
+        key = "#{prefix}:#{key}" if prefix
+        self.class.sns_redis.del(key)
+      end
     rescue => e
       # SNS-Redis の一過性の断で Sentry を鳴らさない。キャッシュは self-rebuild
       # するので削除失敗の実害が薄く、alert に値しない。
