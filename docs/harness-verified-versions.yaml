@@ -36,7 +36,12 @@ last_checked: '2026-12-27'
 
 # 2026-12-27 Misskey 2026.12.1（stable・2026-12-27T04:34Z）の実走（ユーザー依頼）:
 #   - 中身はセキュリティ修正・依存の更新・画面とサーバーの修正。マイグレーションは 2 本（チャンネルの色の正規化・使用済みの 2FA 一時シークレットの消去）。
-#   - ⚠ API の変更でモロヘイヤに関わるのは `drive/files/create` だけ。トークンをフォームの `i` で送る場合、`file` より前に置かないと 401 になる。
+#   - 🔴 **要修正が 1 件ある（#4988・capsicum のセッションが発見。実走と最初の差分読みでは見落とした）。**プッシュ購読の Redis キャッシュのキーが
+#     `kvcache:userSwSubscriptions:<userId>` → `kvcache:userSwSubscriptions:v2:<userId>` に変わり、`MisskeyService#invalidate_sw_subscription_cache` の
+#     `del` が黙って空振りする。登録・解除の反映が最大で約 1 時間遅れる。**ダイスキーを 2026.12.1 に上げる前に直す。**上流のコードで確認済み・実機では未再現。
+#     ⚠ `del` は存在しないキーでも成功するので実走は緑になる。Misskey の新版では、API だけでなくモロヘイヤが直接触る DB / Redis のキーの差分も読む。
+#     Redis のキーを直接消しているのはこの 1 か所だけ。マイグレーション 2 本が書き換えるのは channel.color と 2FA の一時シークレットだけ。
+#   - ⚠ API の変更でモロヘイヤに関わるのは `drive/files/create`。トークンをフォームの `i` で送る場合、`file` より前に置かないと 401 になる。
 #     モロヘイヤ（ginseng-fediverse の MisskeyService#upload）は `i` を先・`file` を最後に送るので影響なし。
 #     harness で実測: `MisskeyService#upload` は 200（投稿への添付も可）、curl で `file` → `i` の順は 401 CREDENTIAL_REQUIRED。
 #     ⚠ このアップロードは既存のテストでは通らない（実走の緑だけでは分からない）ので、別に実測した。
