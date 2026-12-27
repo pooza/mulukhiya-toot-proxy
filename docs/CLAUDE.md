@@ -193,7 +193,15 @@ git diff Gemfile.lock
 # 5. 問題なければコミット
 ```
 
-## 開発中: 5.52.0
+## 開発中: 5.53.0
+
+**5.53.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)）: #4981（API ドキュメントの仕組みの検討）・#4982（サーバー独自のリンクの管理）・#4985（listener の廃止）。未着手で、`config/application.yaml` の版もまだ上げていない（着手のときに上げる）。
+
+## リリース済み: 5.52.0（2026-12-27）
+
+本番 4 台へデプロイ済み（20:17〜20:20・shallu → zugoga → gomander → vulcan・`main` の `1672e684f`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.52.0)（PR #4975）。全台 version 5.52.0・health 200・`config: OK`・`features.x_post` は true・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。vulcan は上げる前に `hkeys schedules`（db 2）で実況中の人がいないことを確かめた。
+
+12-28 の朝の予定だったが、ダイスキーを Misskey 2026.12.1 へ上げる前に #4988 が要るので早めた（ユーザー判断）。**これでダイスキーを 2026.12.1 へ上げてよい**（pooza/misskey#479）。
 
 **5.52.0**（[マイルストーン](https://github.com/pooza/mulukhiya-toot-proxy/milestones)・2026-12-14 に新設・`config/application.yaml` の版は同日 `f387f9d2` で 5.52.0 へ）:
 
@@ -238,6 +246,12 @@ git diff Gemfile.lock
 - Mastodon v5.0.4: 4504 assertions・189 omissions
 - Misskey 2026.12.1: 4559 assertions・173 omissions
 - Akkoma v3.20.3（dev29）: 4670 assertions・180 omissions
+
+### リリース準備の結果（2026-12-27）
+
+- **レビュー**: 5 観点レビューは 12-26 のまま。そのあとに入ったコードは #4987 と #4989 だけで、どちらも CI・Codex・実走・ステージングで見た（やり直さなかった）
+- **セキュリティ**: Dependabot の open は 0 件、bundler-audit も問題なし。脆弱性の修正でない gem の更新（puma 8.2.1 ほか）は見送った
+- **ステージング 5 台**（dev24〜27・dev29）: 外から health 200・version 5.52.0・WebUI 200。dev27 は `e47165fd1`、ほかは `361fc835c`（差は docs だけ）
 
 ## リリース済み: 5.51.0（2026-12-12）
 
@@ -331,55 +345,6 @@ Akkoma の ALT 編集（添付の id を書き換える前に全部確かめる�
   - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2057 tests / **0 failures / 0 errors** / 173 omissions
   - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2057 tests / **0 failures / 0 errors** / 180 omissions
 - **ステージング 5 台**（dev24〜27・dev29、`a9e3bfe9`）: `config: OK`・外から health 200・version 5.50.0。about の `repost` は Akkoma でも true。dev29 の `media_update` は false のまま（nginx の pooza/chubo2#324 待ち）。画面のファイル（`views/`・`public/`）は 5.49.0 から変わっていない
-
-## リリース済み: 5.49.0（2026-11-28）
-
-本番 4 台へデプロイ済み（12:04〜12:08・shallu → zugoga → gomander → vulcan・`main` の `af03e96d`・Ruby 4.0.10 据え置き）。[リリースノート](https://github.com/pooza/mulukhiya-toot-proxy/releases/tag/v5.49.0)（PR #4951）。全台 version 5.49.0・health 200・`config: OK`・FreeBSD 3 台は monit 復帰・vulcan は 3 ユニットとも `NRestarts=0`。
-
-- vulcan は上げる前に `schedules` に個人の `decoration_initialize_<名前>` が無い＝実況中の人がいないことを確かめた
-- デプロイ直後の error は shallu の Threads のリモートアカウントの 404 が 1 件だけ（平常）
-
-
-- #4936（about の `features` に、利用者向けのハンドラの切り替えが使えるかのフラグ。capsicum#1398 の依頼・**最低条件**）
-- #4832（ナウプレで無関係な曲の URL が載る。2026-11-23 に on-hold を外した）
-- #4938（Akkoma の残りの棚卸し: 投稿テンプレートと投稿の一括削除の確認・`false` のままの設定を「作れる（次の段階として起票）」と「対象外」に仕分ける。実装はしない）
-- #4939（Akkoma: Annict の連携）
-- #4850（Mastodon 5.0 の harness 検証。2026-11-26 に「Mastodon 5.0 対応」から移した＝ v5.0.0-rc.1（11-25）が出たので、RC での実走をこの版で受ける。閉じるのは stable での実走と `verified` の昇格のあと。この版のうちに stable が出なければ、RC の記録を残して次の版へ送る）
-  - 2026-11-28: v5.0.0-rc.2 で実走して 0 failures / 0 errors（2021 tests・189 omissions）。stable は週明けの見込みで、5.49.0 は週末に出す（ユーザー判断）ため、#4850 は 5.50.0 へ送った
-
-範囲を決めたときの判断（2026-11-23・ユーザー）:
-- #3877（Mastodon 形式のタグづけ）は念のために残すが、よほどでなければ戻さない。Misskey が `Update` に対応しておらず、分かって使わないとむしろ有害
-- on-hold のほかの 5 件（#4893・#4873・#4301・#4298・#3157）は条件がそろっていない
-- Akkoma のデコは Misskey だけの機能なので対象外（`docs/pleroma.md` を直した）
-- Akkoma は「淡々と実装していけばよい」（2 件を切らさない決まりのまま）
-
-- ✅ **Misskey 2026.11.1 を harness で検証し、verified を昇格した**（2026-11-26）。develop `f38ecdec` で 2013 tests / **0 failures / 0 errors** / 173 omissions（5.48.0 のゲートと omission 同数）。重大な脆弱性の修正を含む版
-
-2026-11-28 の進み具合: #4936（PR #4943）・#4832（PR #4944）・#4938（PR #4947）を develop へマージした（Issue はリリースで閉じる）。#4938 で、Mastodon 系の全部でテスト用アカウントの添付の一括削除が動いていなかったのを直した。棚卸しで起票した #4945（Akkoma の ALT 編集）・#4946（Akkoma のリピート）は急がないので、[マイルストーン 5.50.0](https://github.com/pooza/mulukhiya-toot-proxy/milestone/654) を作って載せた（ユーザー: 緊急性の無い新しい Issue を開発中の版に足すのは不自然）。
-
-2026-11-26（ユーザー）: #4851（新 UI への移植待ち）と #4893（用語の追従。同日 on-hold を外した＝ pooza/mastodon の台帳の知らせ待ち）は「Mastodon 5.0 対応」に置いたまま。待っているものが届いた時点の開発中の版で受ける。
-2026-12-03: v5.0.0 の stable が出たので、マイルストーン「Mastodon 5.0 対応」の説明からリリース待ちを外した。#4851・#4893 はリリースではなく pooza/mastodon の作業（移植のステージング適用・用語台帳の確定）を待っているので、置き場所は変えない。#4893 の stable の ja 訳は rc.2 と同じ（Issue にコメント）。
-
-2026-11-28: #4939（PR #4948）をマージ。#4850 は stable 待ちのため 5.50.0 へ送った（RC の記録は上）。
-
-### リリース前レビュー（5 観点）の結果（2026-11-28）
-
-`v5.48.0..develop`（製品コード 150 行ほど）を Sonnet 5 本で。**赤 0**。行き先はユーザーが決めた（私の案どおり）。
-
-- 黄（本リリースで直した）: `DecorationApplyWorker#save_live` を `update!` に変えたとき（d22660c4）、`update` が持っていた `e.alert` が落ちて、実況のデコの記録が書けなかったことが log にしか残らなくなっていた → PR #4949 で `alert` してから raise し直す
-- 記録のみ: ナウプレの曲名照合は 1〜2 文字の曲名だと包含判定が緩い（#4832 の前より悪くはない）
-- 記録のみ: `AnnictService#crawl` の `touch` が全件の投稿の後にあり、途中で webhook が落ちると同じ記録を毎分投稿し直す（2023 年から・今回の差分ではない）
-- 記録のみ（緑）: `media_statuses` が Hash の応答を `to_a` で崩す（ginseng は 2xx 以外を例外にするのでまず通らない）／`AnnictService.accounts` を 1 回の取り込みで 3 回作る／`DEFAULT_LIMIT` の `private_constant`・「ハンドラー」表記の混在・`status_delete_limit` の二重定義
-
-### リリース準備の結果（2026-11-28）
-
-- **セキュリティ**: Dependabot の open 0・bundler-audit 問題なし。5.48.0 のあとで lock の addressable が 2.10.0 に上がっており、その上で ginseng-redis 2.1.3 は DSN のパスワードを例外の `cause` に平文で載せうる・ginseng-core 7.1.1 は読めない URL の例外を包まずに抜けさせる → **PR #4950 で ginseng-core v7.2.0・ginseng-redis v2.1.5 を取り込み**、`bundle update` のルーチン分も同梱。ginseng-fediverse v10.0.1（全角＃のフッタ・Misskey でタグが増える）は v10.0.0 と同じく③見送り
-- **harness 3 系統**（develop `c411cac6`・各系とも別シェルで相手以外の変数 0 本）:
-  - Mastodon v4.7.6: `controller=mastodon url=http://localhost:3000` 2022 tests / **0 failures / 0 errors** / 189 omissions
-  - Misskey 2026.11.1: `controller=misskey url=http://localhost:3001` 2022 tests / **0 failures / 0 errors** / 173 omissions
-  - Pleroma（dev29・Akkoma 3.20.1）: `controller=pleroma url=https://st.akkoma.b-shock.org` 2022 tests / **0 failures / 0 errors** / 180 omissions
-- **ステージング 5 台**（dev24〜27・dev29、`c411cac6`）: `config: OK`・外から health 200（全項目 OK）・version 5.49.0・about に `user_handler_config: true`。dev29 は `feature/4939-pleroma-annict` から develop へ戻した。dev29 のテスト用アカウントの Annict 連携は残してある（ユーザー判断）
-
 
 ## セッション同期の記録
 
