@@ -23,8 +23,8 @@ mastodon:
   verified_at: '2026-12-19'
 
 misskey:
-  verified: 2026.12.0
-  verified_at: '2026-12-14'
+  verified: 2026.12.1
+  verified_at: '2026-12-27'
 
 # Akkoma は chubo2 の harness ではなくステージングの dev29 で検証する（#4857）。
 pleroma:
@@ -32,7 +32,21 @@ pleroma:
   verified_at: '2026-12-14'
 
 # upstream 最新リリースを最後に確認した日（同期手順が更新する）。
-last_checked: '2026-12-24'
+last_checked: '2026-12-27'
+
+# 2026-12-27 Misskey 2026.12.1（stable・2026-12-27T04:34Z）の実走（ユーザー依頼）:
+#   - 中身はセキュリティ修正・依存の更新・画面とサーバーの修正。マイグレーションは 2 本（チャンネルの色の正規化・使用済みの 2FA 一時シークレットの消去）。
+#   - ⚠ API の変更でモロヘイヤに関わるのは `drive/files/create` だけ。トークンをフォームの `i` で送る場合、`file` より前に置かないと 401 になる。
+#     モロヘイヤ（ginseng-fediverse の MisskeyService#upload）は `i` を先・`file` を最後に送るので影響なし。
+#     harness で実測: `MisskeyService#upload` は 200（投稿への添付も可）、curl で `file` → `i` の順は 401 CREDENTIAL_REQUIRED。
+#     ⚠ このアップロードは既存のテストでは通らない（実走の緑だけでは分からない）ので、別に実測した。
+#   - ほかに `users/show` の userIds が 100 件まで・admin / queueStats / serverStats のストリームがモデレーター限定になったが、どれも使っていない。
+#   - 本番向けの注意は Node.js の最低版が 24.24.0 / 26.15.1 になったこと。chubo2 の記録では vulcan・dev27 とも 26.15.1 で満たす。
+#   - harness は update-version.sh → reset.sh で作り直し、`/api/meta` で version=2026.12.1 を確認。
+#     develop `58602111c` で `TestHarness: controller=misskey url=http://localhost:3001`・`MASTODON_*` / `PLEROMA_*` 0 本。
+#   - **2096 tests / 4500 assertions / 0 failures / 0 errors / 173 omissions**（2026.12.0 と omission 同数）。
+#     `DB 接続に失敗したためスキップ: … port 5433` の 1 行は既知（TestHarnessTest の偽 DSN）。
+#   - Mastodon は v5.0.4・Akkoma は v3.20.3 が最新のまま（verified と同じ）。
 
 # 2026-12-19 Mastodon v5.0.4（stable・2026-12-18T13:38Z）の実走（ユーザー依頼）:
 #   - 中身は公式コンテナの Node.js を 26.15.1 へ（JSON.parse の重大な脆弱性）と画面の修正 4 件。依存は v5.0.0 から変わらず。
