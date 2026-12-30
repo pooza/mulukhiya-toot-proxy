@@ -244,7 +244,7 @@ GEM
       ice_cube (~> 0.16)
       logger
     ice_cube (0.18.0)
-    json (3.3.1)
+    json (3.3.2)
     json-schema (6.2.1)
       addressable (~> 2.8)
       bigdecimal (>= 3.1, < 5)
@@ -288,7 +288,7 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     netrc (0.11.0)
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
@@ -317,7 +317,7 @@ GEM
       oauth2 (>= 2.0.2, < 3)
       omniauth (~> 2.3, >= 2.3.1)
     optparse (0.8.1)
-    parallel (2.3.0)
+    parallel (2.3.1)
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
@@ -331,7 +331,7 @@ GEM
     prism (2.2.0-arm64-darwin)
     prism (2.2.0-x86_64-linux-gnu)
     public_suffix (7.1.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     raabro (1.5.0)
     racc (1.8.1)
